@@ -25,7 +25,7 @@ et du labyrinthe avec leur coût, et à terme simulation.
 - [ ] Simulateur : exploration du labyrinthe par le robot (algorithme flood fill), vitesse et temps de course
 - [ ] Éditeur de labyrinthes (dessin des murs, import des labyrinthes de compétition)
 
-Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md).
+Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Plan de la présentation et répartition de l'équipe : [docs/PLAN_PRESENTATION.md](docs/PLAN_PRESENTATION.md).
 
 ## Démarrer (3 commandes)
 
