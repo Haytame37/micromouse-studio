@@ -58,6 +58,23 @@ export function insertAssets(ids: string[], at: { index?: number; stop?: number;
   });
 }
 
+/** Ajoute au plan toutes les slides de la bibliothèque non encore utilisées (garde, arrêts, clôture). */
+export function addAllToPlan(): void {
+  projectStore.update((p) => {
+    const used = new Set(allRefs(p).map((r) => r.assetId));
+    const fresh = library.all().filter((a) => !used.has(a.id));
+    if (fresh.length === 0) return;
+    if (p.useCover && !p.cover) p.cover = makeRef(fresh.shift() as (typeof fresh)[number]);
+    if (!p.closing && fresh.length) p.closing = makeRef(fresh.pop() as (typeof fresh)[number]);
+    const refs = fresh.map((a) => makeRef(a));
+    p.content.push(...refs);
+    if (p.stopsMode === 'manual') {
+      if (p.groups.length === 0) p.groups.push([]);
+      syncManual(p);
+    }
+  });
+}
+
 export function forgetAssets(ids: string[]): void {
   const set = new Set(ids);
   projectStore.update((p) => {
@@ -186,21 +203,7 @@ export function mountPlan(derived: () => Derived): PlanZone {
   const body = h('div', { class: 'zone-body' });
   const el = h('section', { class: 'zone', id: 'zone-plan' }, head, toolbar, body);
 
-  btnAll.onclick = () => {
-    projectStore.update((p) => {
-      const used = new Set(allRefs(p).map((r) => r.assetId));
-      const fresh = library.all().filter((a) => !used.has(a.id));
-      if (fresh.length === 0) return;
-      if (p.useCover && !p.cover) p.cover = makeRef(fresh.shift() as (typeof fresh)[number]);
-      if (!p.closing && fresh.length) p.closing = makeRef(fresh.pop() as (typeof fresh)[number]);
-      const refs = fresh.map((a) => makeRef(a));
-      p.content.push(...refs);
-      if (p.stopsMode === 'manual') {
-        if (p.groups.length === 0) p.groups.push([]);
-        syncManual(p);
-      }
-    });
-  };
+  btnAll.onclick = () => addAllToPlan();
   btnAuto.onclick = () => projectStore.update((p) => {
     p.stopsMode = 'auto';
     p.groups = [];

@@ -409,13 +409,21 @@ function renderDemo(g: CanvasRenderingContext2D, i: number, n: number): void {
   };
   if (s.kind === 'title' || s.kind === 'end') {
     g.fillStyle = accent;
-    g.fillRect(96, 330, 14, 300);
+    g.fillRect(96, 330, 14, 330);
     g.fillStyle = '#f4f6f8';
     g.font = '800 150px system-ui, "Segoe UI", sans-serif';
-    g.fillText(s.title, 150, 470);
+    g.fillText(s.title, 150, 470, 980);
     g.fillStyle = 'rgba(244,246,248,0.75)';
-    g.font = '500 62px system-ui, "Segoe UI", sans-serif';
-    g.fillText(s.sub ?? '', 156, 590);
+    g.font = '500 56px system-ui, "Segoe UI", sans-serif';
+    // sous-titre sur deux lignes au besoin (ne doit pas passer sous le labyrinthe à droite)
+    const words = (s.sub ?? '').split(' ');
+    const lines: string[] = [];
+    for (const w of words) {
+      const cur = lines.length ? lines[lines.length - 1] : '';
+      if (lines.length && g.measureText(`${cur} ${w}`).width <= 960) lines[lines.length - 1] = `${cur} ${w}`;
+      else lines.push(w);
+    }
+    lines.slice(0, 2).forEach((l, k) => g.fillText(l, 156, 575 + k * 68, 960));
     drawMaze(g, 1180, 250, 560, 7 + i, accent);
     footer();
     return;

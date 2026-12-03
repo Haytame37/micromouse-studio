@@ -3,7 +3,7 @@
 **Plateforme 3D autour du robot Micromouse**, dans le navigateur : présentation interactive, assemblage du robot
 et du labyrinthe avec leur coût, et à terme simulation.
 
-🔗 **Démo en ligne** : _lien à venir_ · Stack : TypeScript · three.js (WebGL 2) · Vite · pdf.js
+🔗 **Démo en ligne : [micromouse-studio.vercel.app](https://micromouse-studio.vercel.app)** (une présentation de démonstration est prête dès la première visite) · Stack : TypeScript · three.js (WebGL 2) · Vite · pdf.js
 
 ## Fonctionnalités
 

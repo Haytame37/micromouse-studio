@@ -5,7 +5,8 @@ import { buildPlan, makeRef, syncManual, type PresentationPlan } from './core/pr
 import { validate } from './core/validate.ts';
 import { library, projectStore } from './storage/assets.ts';
 import { h, mountLibrary } from './config/library.ts';
-import { forgetAssets, insertAssets, mountPlan, usageCount, type Derived } from './config/plan.ts';
+import { addAllToPlan, forgetAssets, insertAssets, mountPlan, usageCount, type Derived } from './config/plan.ts';
+import { generateDemoSlides } from './storage/importers.ts';
 import { mountSettings } from './config/settings.ts';
 import type { Player, UrlPos } from './play/engine.ts';
 
@@ -230,7 +231,8 @@ async function boot(): Promise<void> {
     p?.startCloseup();
     return;
   }
-  const loading = h('div', { class: 'loading' }, h('div', {}, h('div', { class: 'spin' }), h('div', {}, 'Chargement…')));
+  const status = h('div', {}, 'Chargement…');
+  const loading = h('div', { class: 'loading' }, h('div', {}, h('div', { class: 'spin' }), status));
   app.append(loading);
   let storageError = '';
   try {
@@ -243,12 +245,49 @@ async function boot(): Promise<void> {
   } catch (e) {
     storageError = storageError || (e as Error).message;
   }
+  let seeded = false;
+  if (!storageError && !params.has('nodemo')) {
+    try {
+      seeded = await seedDemo((t) => (status.textContent = t));
+    } catch (e) {
+      console.warn('démo non générée', e);
+    }
+  }
   loading.remove();
   window.addEventListener('hashchange', () => void route());
   window.addEventListener('popstate', () => void route());
   await route();
+  if (seeded) showNotice('Bienvenue ! Une présentation de démonstration est prête : clique « Lancer la présentation » (ou Entrée). Tu peux ensuite importer tes propres slides (PDF ou images) : tout reste dans ton navigateur.', 'info');
   if (storageError) showNotice(`${storageError} Les modifications ne seront pas conservées.`, 'error');
   window.addEventListener('beforeunload', () => void projectStore.flush());
+}
+
+const SEEDED_KEY = 'micromouse-studio:demo-seeded';
+
+/**
+ * Première visite : bibliothèque et plan vides → génère les slides de démonstration et remplit le plan,
+ * pour qu'un visiteur puisse lancer la présentation immédiatement. Une seule fois par navigateur
+ * (si l'utilisateur vide ensuite sa bibliothèque, on ne la remplit pas à nouveau).
+ */
+async function seedDemo(onStatus: (t: string) => void): Promise<boolean> {
+  let done = false;
+  try {
+    done = localStorage.getItem(SEEDED_KEY) === '1';
+  } catch {
+    /* stockage indisponible : on tente quand même */
+  }
+  const p = projectStore.project;
+  if (done || library.all().length > 0 || p.cover || p.closing || p.content.length > 0) return false;
+  const res = await generateDemoSlides(12, (pr) => onStatus(`Préparation de la démonstration… ${pr.done}/${pr.total}`), new AbortController().signal);
+  if (res.added < 2) return false;
+  addAllToPlan();
+  await projectStore.flush();
+  try {
+    localStorage.setItem(SEEDED_KEY, '1');
+  } catch {
+    /* ignoré */
+  }
+  return true;
 }
 
 void boot();
