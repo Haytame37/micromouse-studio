@@ -49,8 +49,8 @@ Dimensions officielles : cases de 18 cm, murs de 5 cm de haut et 1,2 cm d'épais
 | Peinture (sol noir mat, murs blancs, dessus rouges) | 1 | 550 | 550 | blanc acrylique 4 kg ≈ 235 DH (Bricoma) ; noir mat et rouge **estimés** |
 | Découpe en atelier, colle, transport | 1 | 700 | 700 | **estimation** : ≈ 70 m de coupe ; aucun tarif CNC public trouvé, demander 2-3 devis |
 
-Les quantités de murs et de poteaux sont calculées par l'application sur le labyrinthe généré (288 murs
-intérieurs pour un labyrinthe « parfait »). Un labyrinthe de compétition reconfigurable demande le jeu complet,
+Les quantités de murs et de poteaux sont calculées par l'application sur le labyrinthe généré (≈ 288 murs,
+dont les 64 du bord, pour un labyrinthe à chemin unique). Un labyrinthe de compétition reconfigurable demande le jeu complet,
 soit environ 544 murs : prévoir un 2e panneau de 12 mm.
 
 ## Pistes d'économie (pour la slide « Budget »)
