@@ -67,7 +67,7 @@ pdfjs servis localement.
    nomenclature : nom, précision, catégorie (micromouse / labyrinthe), quantité (saisie, ou **comptée sur le
    labyrinthe généré** pour les murs et les poteaux), prix unitaire, ordre d'apparition (↑ ↓), pièces 3D animées
    avec la ligne. Avancement automatique (durée par composant) ou au clic, devise (DH par défaut), mention sous le
-   total. Prix par défaut **relevés au Maroc en décembre 2026** (robot 2 498 DH, labyrinthe 3 042 DH), détail et
+   total. Prix par défaut **relevés au Maroc en décembre 2026** (robot 1 552 DH, labyrinthe 3 622 DH), détail et
    sources dans [docs/BUDGET.md](docs/BUDGET.md) ; à confirmer par devis.
 
 Tout est sauvegardé automatiquement dans le navigateur (IndexedDB) et restauré à la réouverture.

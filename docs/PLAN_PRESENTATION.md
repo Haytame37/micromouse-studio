@@ -1,182 +1,152 @@
 # Plan de la présentation : projet Micromouse (15 min, 3 personnes)
 
-Ce document fixe **le contenu de chaque slide**, **qui parle, et quand**, et **comment la simulation s'intègre**.
-Le projet repose sur la conception Micromouse d'IEEE at UCLA (https://projects.ieeebruins.com/micromouse/), avec
-carte STM32 Nucleo-F411RE, capteurs infrarouges, moteurs à encodeurs et batterie LiPo 2S. Budget détaillé avec sources :
-[BUDGET.md](BUDGET.md).
+Version unifiée : elle réunit le diaporama v13 (avec des slides reprises de la v12c), le budget en DH
+([BUDGET.md](BUDGET.md)) et Micromouse Studio (assemblage 3D, parcours du labyrinthe, simulation).
 
-## 1. Répartition (15 min + questions)
+**Fil rouge** : *un robot autonome, un labyrinthe inconnu, le chrono.* On commence par **construire** le robot et
+le labyrinthe sous les yeux du public, avec leur coût. Ensuite le robot entre dans le labyrinthe, et chaque arrêt
+répond à une question : quelles sont les règles ? comment le robot perçoit-il ? comment décide-t-il ?
 
-| Personne | Partie | Durée | Slides |
+## 1. Déroulé (15 min)
+
+| Temps | Séquence | Qui | Support |
 |---|---|---|---|
-| **A** | Introduction : la compétition, le labyrinthe, nos objectifs | 3 min | 1 à 4 |
-| **B** | Le robot : matériel, assemblage et coût (séquence 3D) | 4 min 30 | assemblage + 5 à 8 |
-| **C** | Le cerveau : capteurs, contrôle, algorithme, puis **simulation en direct** | 5 min 30 | 9 à 13 + démo |
-| **A** | Conclusion : résultats, difficultés, suite | 1 min 30 | 14 et clôture |
+| 0:00 | Slide de garde | A | slide 0 |
+| 0:20 | **Assemblage en direct** : robot puis labyrinthe, prix et total | B | séquence 3D de l'application |
+| 1:50 | Mise sous tension, le robot entre dans le labyrinthe | A | transition de l'application |
+| 2:00 | **Partie 1 : le défi** (règles, compétitions, notation) | A | slides 1 à 5 |
+| 5:00 | **Partie 2 : le robot** (architecture, capteurs, glissement, budget) | B | slides 6 à 9 |
+| 8:00 | **Partie 3 : le cerveau** (graphe, algorithmes) | C | slides 10 à 14 |
+| 11:30 | **Démo de la simulation** | C | simulation (plein écran) |
+| 13:30 | **Conclusion** (les meilleurs, bilan, suite) | A | slides 15 et 16 |
+| 15:00 | Merci, questions | tous | slide de clôture (centre du labyrinthe) |
 
-- La personne C est celle qui a fait la simulation : c'est elle qui l'explique le mieux.
-- A ouvre et ferme : une même voix pour l'accroche et la conclusion.
-- Chacun connaît **toutes** les slides, pour remplacer un absent et répondre aux questions.
-- Une seule personne tient le clicker. Le relais se fait à voix haute (« B va vous montrer comment on l'a construit »).
+A, B et C restent à attribuer. C devrait être le camarade qui a fait la simulation. B, celui qui a relevé les prix,
+répond aux questions sur le budget.
 
-## 2. Déroulé slide par slide
+## 2. Slide par slide
 
-Pour chaque slide : **le message à retenir** (une phrase), ce qu'elle contient, et le visuel. Règle d'or :
-**une idée par slide**, 3 à 5 lignes maximum, des schémas plutôt que du texte. La révélation bloc par bloc
-de l'application fait apparaître une ligne à chaque clic : prévoir des lignes courtes.
+« v13-n » et « v12c-n » renvoient aux slides des essais existants. Pour chaque slide : le message à retenir, puis
+la source et ce qu'il faut changer.
 
-### Partie A : Introduction (3 min)
+### Ouverture (A, puis B)
 
-**0. Slide de garde** (plein écran, labyrinthe 3D en incrustation)
-- Titre du projet, noms des 3 membres, filière, établissement, encadrant, date.
+**0. Slide de garde** : v13-1 (« MICROMOUSE, l'intelligence derrière le labyrinthe »). Ajouter les 3 noms, la
+filière, l'établissement, l'encadrant et la date.
 
-**1. Qu'est-ce qu'un Micromouse ?**
-- Message : *un petit robot entièrement autonome qui doit trouver seul le centre d'un labyrinthe inconnu, puis
-  y retourner le plus vite possible.*
-- Contenu : compétition née dans les années 1970-80, toujours pratiquée (IEEE, All Japan Micromouse Contest…).
-- Visuel : photo d'un micromouse en compétition (citer la source).
+**Assemblage en direct (B, 1 min 30)** : dans l'application, avancement au clic.
+- À dire : une phrase par famille de composants (« le cerveau… les yeux infrarouges… les moteurs… l'énergie »),
+  puis « et il lui faut un terrain : 256 cases, 288 murs ».
+- Sur l'écran du total : « **1 552 DH** pour le robot, **3 622 DH** pour le labyrinthe : **5 174 DH**. On y
+  reviendra. »
 
-**2. Les règles du jeu**
-- Message : *le robot découvre le labyrinthe en l'explorant, sans télécommande et sans carte.*
-- Contenu : labyrinthe 16 × 16 cases de 18 cm, murs de 5 cm de haut ; départ dans un coin, arrivée au carré
-  central de 2 × 2 cases ; temps limité (≈ 10 min) avec plusieurs essais ; robot autonome de taille limitée
-  (≈ 25 × 25 cm).
-- ⚠ Vérifier les chiffres exacts sur le règlement de la compétition visée (ils varient légèrement : IEEE Region 1,
-  APEC, All Japan).
-- Visuel : schéma du labyrinthe vu du dessus, départ et arrivée marqués.
+### Partie 1 : le défi (A, 3 min)
 
-**3. Le défi technique**
-- Message : *trois problèmes à résoudre en même temps : percevoir, décider, se déplacer.*
-- Contenu : **percevoir** (où sont les murs ?), **décider** (quel chemin ?), **bouger** (avancer droit, tourner
-  de 90° pile, sans toucher les murs).
-- Visuel : 3 icônes : capteur, cerveau, roue.
+**1. Trois phases, un seul chrono** : v13-4 (explorer, calculer, courir). La v13-10 (exploration / speed run) dit
+la même chose : la supprimer.
 
-**4. Nos objectifs**
-- Message : *concevoir un robot fiable à un coût maîtrisé, et valider l'algorithme en simulation.*
-- Contenu : 3 objectifs mesurables (par exemple : explorer et atteindre le centre, coût < X DH, simulation
-  validée sur N labyrinthes).
-- ➜ Transition vers B : « Voyons maintenant comment on construit ce robot. »
+**2. Le robot : règles et dimensions** : fusionner v13-2 et v13-5. Message : *autonome, ≤ 25 cm au sol même en
+virage, hauteur libre.*
 
-### Partie B : Le robot et son coût (4 min 30)
+**3. Le labyrinthe : un piège réglé au millimètre** : v13-3, à garder telle quelle.
 
-**Séquence d'assemblage 3D (≈ 1 min 30)** : B commente en direct pendant que les composants s'ajoutent.
-- Avant : régler l'avancement sur **« au clic »** (Paramètres → Assemblage), pour que B maîtrise le rythme.
-- À dire : un mot par famille de composants, pas par composant : *« la carte… le cerveau STM32… les capteurs de
-  rotation… la motorisation… les yeux infrarouges… l'énergie »*. Puis le labyrinthe : *« et il lui faut un terrain :
-  256 cases, environ 300 murs… »*
-- Écran du total : annoncer le coût du robot, celui du labyrinthe, et le total.
-- ⚠ **Les prix par défaut sont indicatifs.** Les remplacer par les vrais prix (devis, factures, sites de
-  fournisseurs marocains) dans « Composants et prix… » **avant** la présentation, et noter les sources.
+**4. Trois pays, trois concours** : fusionner v13-6, v13-7 et v13-8 en **un seul tableau** (Japon, USA, UK :
+catégorie, case, grille, durée, runs). ⚠ Corriger la durée All Japan classique, qui vaut 7 min sur v13-7 et
+5 min sur v13-8 : vérifier sur ntf.or.jp.
 
-**5. Architecture du robot**
-- Message : *chaque composant a un rôle précis dans la chaîne percevoir, décider, agir.*
-- Visuel : schéma-bloc : batterie LiPo 7,4 V → régulateur 3,3 V → STM32 (Nucleo) ; capteurs IR + gyroscope + encodeurs
-  → STM32 → driver L293DD → 2 moteurs.
+**5. La notation : la recherche coûte des secondes** : v13-9, à garder.
 
-**6. Les capteurs**
-- Message : *le robot « voit » les murs par infrarouge et mesure ses propres mouvements.*
-- Contenu : 4 paires émetteur/récepteur IR (2 vers l'avant, 2 en diagonale) : la lumière réfléchie indique la
-  distance au mur. Encodeurs : distance parcourue par chaque roue. Gyroscope : angle de rotation.
-- Visuel : vue de dessus du robot avec les faisceaux IR.
+### Partie 2 : le robot (B, 3 min)
 
-**7. Motorisation et énergie**
-- Message : *deux roues motrices à vitesse indépendante : le robot tourne sur place.*
-- Contenu : micromoteurs 30:1 avec encodeurs, driver en pont en H, batterie LiPo 2S (avec ses règles de sécurité).
+**6. Voir, mesurer, décider, piloter** : v12c-24 (chaîne de la boucle de contrôle) + photo annotée v12c-25
+(Green Giant, CC BY-SA). Message : *chaque tour de boucle se termine par une commande aux moteurs.*
 
-**8. Budget**
-- Message : *X DH pour le robot, Y DH pour le labyrinthe : où va l'argent, et comment réduire.*
-- Contenu : diagramme (répartition par poste) ; les 3 postes les plus chers ; pistes d'économie (labyrinthe
-  partagé avec le club, PCB groupé…).
-- ➜ Transition vers C : « Le matériel est prêt. Reste à lui donner un cerveau. »
+**7. Comment un capteur IR voit un mur** : schéma de v12c-32 (LED, mur, phototransistor). Retirer TCRT5000 et
+SFH4550, sauf si on les explique : notre robot utilise des LED IR et des phototransistors séparés.
 
-### Partie C : Le cerveau et la simulation (5 min 30)
+**8. Glissement : quand les roues comptent faux** : v13-12. C'est pour ça que notre robot a un gyroscope
+MPU-6050.
 
-**9. Se repérer dans le labyrinthe**
-- Message : *le robot construit sa propre carte, case par case.*
-- Contenu : position (x, y) et orientation mises à jour à chaque case ; à chaque case, lecture des murs gauche,
-  avant et droit ; carte en mémoire (16 × 16 cases, 4 murs possibles par case).
+**9. Budget** (nouvelle slide), contenu tiré de BUDGET.md :
+- deux gros chiffres, **robot 1 552 DH** et **labyrinthe 3 622 DH** ;
+- les postes les plus chers : plateau MDF (1 360), découpe et montage (1 000) et peinture (550) pour le
+  labyrinthe ; carte Nucleo (280), PCB (250), batterie et chargeur (220 chacun) pour le robot ;
+- **notre choix** : moteurs N20 achetés au Maroc (240 DH) plutôt que Pololu importés (≈ 1 130 DH avec la douane
+  et le port), donc un robot 2 fois moins cher ;
+- une ligne de sources (boutiques marocaines, relevé du 3 décembre 2026).
 
-**10. Avancer droit : la régulation**
-- Message : *le robot se recale en permanence entre les murs.*
-- Contenu : erreur = différence entre capteur gauche et droit ; correction PID sur la vitesse des roues ;
-  encodeurs pour la distance, gyroscope pour les virages de 90°.
-- Visuel : schéma de boucle fermée (consigne → PID → moteurs → capteurs → retour).
+### Partie 3 : le cerveau (C, 3 min 30 + démo 2 min)
 
-**11. Trouver le chemin : le Flood Fill**
-- Message : *chaque case reçoit sa distance au centre ; le robot descend toujours vers la plus petite valeur.*
-- Contenu : départ en supposant qu'il n'y a aucun mur ; quand un mur est découvert, on recalcule les distances
-  (parcours en largeur depuis le centre) ; on se déplace vers le voisin accessible de plus petite distance.
-- Visuel : grille avec les valeurs de distance (animation en 2 ou 3 étapes : avant et après la découverte d'un mur).
+**10. Le labyrinthe est un graphe** : v13-16 (V = 256, E ≤ 480).
 
-**12. Exploration puis course**
-- Message : *d'abord explorer pour connaître le labyrinthe, ensuite foncer sur le meilleur chemin.*
-- Contenu : exploration (aller au centre, revenir au départ en explorant d'autres zones), puis course rapide sur le
-  plus court chemin connu.
+**11. Suivre un mur ne suffit pas** : v13-17. Annoncer la démo : « on l'a simulé sur notre labyrinthe ».
 
-**13. Simulation** (≈ 2 min de démonstration en direct, voir la section 3)
-- Message : *on valide l'algorithme sur ordinateur avant de risquer le robot.*
-- Démo : un labyrinthe, le robot simulé qui explore (carte qui se remplit), puis le parcours final ; chiffres :
-  nombre de cases explorées, longueur du chemin trouvé.
-- ➜ Transition vers A : « Pour conclure… »
+**12. Floodfill : numéroter, avancer, corriger** : v13-18, à garder (c'est la slide-clé).
 
-### Partie A : Conclusion (1 min 30)
+**13. Dijkstra et A\*** : fusionner v13-19 et v13-20 sur une seule slide (graphe à gauche, f = g + h à droite).
 
-**14. Bilan et perspectives**
-- Fait : conception, chiffrage, algorithme validé en simulation, outil de présentation 3D.
-- Difficultés rencontrées (une ou deux, honnêtes).
-- Suite : fabrication du PCB, tests réels, diagonales et course plus rapide.
+**14. Comparaison des algorithmes** : v13-21.
 
-**15. Slide de clôture** (grand panneau au centre du labyrinthe) : « Merci, questions ? » et les noms.
+**Démo de la simulation (2 min)** : sur le même labyrinthe que la présentation. Montrer le suivi de mur qui
+échoue, puis le floodfill qui explore et trouve le chemin, puis la course. Vidéo de secours importée comme slide.
 
-## 3. La simulation : intégration dans Micromouse Studio
+### Conclusion (A, 1 min 30)
 
-L'objectif est qu'elle tourne **dans l'application**, sur **le même labyrinthe** que celui de la présentation : le
-robot de la présentation arrive au centre, et la simulation montre comment il a trouvé ce chemin.
+**15. Ce que font les meilleurs** : fusionner v13-11 (diagonales), v13-13 (aspiration) et v13-15 (records) en
+une slide de 3 cartes. ⚠ Corriger « Min7.1 · JP » : Min7 est le robot de Ng Beng Kiat, de **Singapour** (à
+vérifier dans le rapport NTF 2011). ⚠ « Virages à 6 g » n'a pas de source : retirer le chiffre, garder 38 g de
+robot pour 150 g d'appui.
 
-**Étape 1 (ce que le camarade fournit) : un module dans `src/sim/`, ajouté par Pull Request**
+**16. Bilan et suite** (nouvelle slide) : ce qu'on a fait (règles étudiées, robot conçu et chiffré, algorithmes
+comparés, simulation) ; la suite (commander les pièces, fabriquer le PCB, tests réels, diagonales).
+
+**Slide de clôture** : v13-22 (« Merci ! Des questions ? »), affichée au centre du labyrinthe.
+
+**Retirées** : v13-7, v13-8 et v13-10 (fusionnées), v13-14 (photos Green Giant, réutilisées en 6), et toute la
+partie coûts de la v12c (remplacée par l'assemblage 3D et la slide 9).
+
+## 3. Règles de forme (pour les 3 parties)
+
+- Garder le thème de la v13 (fond sombre, une couleur par partie) : il s'accorde avec l'application.
+- **Taille du texte : au moins 24 pt** pour le texte des cartes, 36 pt pour les titres. Dans la v13, le texte
+  des cartes est trop petit pour être lu du fond de la salle.
+- Une idée par slide. Les sources en bas, en petit : c'est le point fort de nos essais, à garder.
+- Export en **PDF 16:9** (une page par slide), puis import dans Micromouse Studio (Bibliothèque → Importer).
+- Les cartes côte à côte apparaissent ensemble avec la révélation bloc par bloc ; les lignes empilées
+  apparaissent une par une.
+
+## 4. Simulation : intégration dans Micromouse Studio
+
+Le camarade qui a fait la simulation ajoute un module `src/sim/` par Pull Request :
+
 ```ts
 // src/sim/index.ts
 import type { Maze } from '../core/maze.ts';
 
 export interface SimHandle {
-  start(): void;   // lance (ou relance) la simulation
+  start(): void;
   pause(): void;
-  dispose(): void; // retire tout du DOM, arrête les animations
+  dispose(): void;
 }
 
-/** Affiche la simulation dans `container`, sur le labyrinthe donné. */
+/** Affiche la simulation dans `container`, sur le labyrinthe de la présentation. */
 export function mountSimulation(container: HTMLElement, maze: Maze): SimHandle;
 ```
-- Le labyrinthe vient de `src/core/maze.ts` : `maze.walls[idx(x, y)]` est un masque de bits (bit 0 = Nord,
-  1 = Est, 2 = Sud, 3 = Ouest) ; départ en (0, 0), arrivée au carré central (7..8, 7..8). `generateMaze(seed)`
-  produit un labyrinthe à partir de la seed, et `hasWall(m, cellule, direction)` teste un mur.
-- Le module ne doit dépendre ni de la 3D ni du reste de l'application : on peut le tester tout seul.
-- Ajouter des tests unitaires de l'algorithme dans `tests/` (par exemple : le flood fill atteint le centre sur
-  50 seeds).
 
-**Étape 2 (intégration, côté application)** : un type d'arrêt « Simulation » dans le plan, ouvert en plein écran
-au clic, avec l'avancement au clicker comme les autres slides.
+- `maze.walls[idx(x, y)]` est un masque de bits (bit 0 = Nord, 1 = Est, 2 = Sud, 3 = Ouest). Départ en (0, 0),
+  arrivée au carré central (7..8, 7..8). Utiliser `generateMaze(seed)` et `hasWall(m, cellule, direction)` de
+  `src/core/maze.ts`.
+- Le module ne doit dépendre ni de la 3D ni du reste de l'application. Ajouter ses tests dans `tests/` (par
+  exemple : le floodfill atteint le centre sur 50 seeds ; le suivi de mur échoue sur notre labyrinthe).
+- Ensuite, l'intégration côté application : un arrêt « Simulation » qui s'ouvre en plein écran.
 
-**Plan B obligatoire** : une **vidéo de la simulation** (enregistrement d'écran, 1 min 30) importée comme slide,
-au cas où.
-
-## 4. Planning
+## 5. Planning
 
 | Quand | Quoi | Qui |
 |---|---|---|
-| J+2 | Valider ce plan, fixer qui est A, B et C | tous |
-| J+5 | Vrais prix des composants avec sources ; textes des slides de sa partie | B ; chacun |
-| J+7 | Slides en brouillon (un seul modèle commun : polices, couleurs) ; module de simulation en PR | chacun ; C |
-| J+9 | Première répétition chronométrée **dans l'application** | tous |
-| J+11 | Corrections, vidéo de secours de la simulation, export PDF des slides | tous |
-| Veille | Répétition générale sur le PC de la soutenance (vidéoprojecteur, clicker, mode hors-ligne) | tous |
-
-## 5. Règles pour les slides
-
-- Format **16:9**, export en **PDF** (une page par slide), importé dans « Bibliothèque ».
-- Un seul modèle pour les 3 parties : même fond, mêmes polices, mêmes couleurs.
-- Gros caractères : titre ≥ 40 pt, texte ≥ 24 pt (la salle doit pouvoir lire de loin).
-- Lignes séparées et bien espacées : la révélation bloc par bloc les fait apparaître une par une. Une image à côté
-  du texte apparaît en même temps que lui.
-- Citer les sources des images et des chiffres (règlements, IEEE at UCLA, fiches techniques).
-- Chaque chiffre affiché doit pouvoir être justifié à l'oral.
+| J+2 | Valider ce plan, fixer A, B et C | tous |
+| J+5 | Diaporama final à partir de la v13 (fusions, slides 9 et 16, corrections, texte agrandi) | chacun sa partie |
+| J+5 | Confirmer les prix marqués « estimation » (PCB, découpe, peinture) | B |
+| J+7 | Module de simulation en Pull Request ; vidéo de secours | C |
+| J+9 | Première répétition chronométrée dans l'application | tous |
+| Veille | Répétition générale sur le PC de la soutenance (projecteur, clicker, hors-ligne) | tous |
