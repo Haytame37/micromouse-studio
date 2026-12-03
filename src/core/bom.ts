@@ -93,29 +93,36 @@ function line(name: string, detail: string, cat: BomCat, qty: number, unit: numb
 }
 
 /**
- * Liste par défaut : prix INDICATIFS (ordre de grandeur, fournisseurs au Maroc), à remplacer par les vrais prix.
- * Robot d'après la documentation Micromouse d'IEEE at UCLA (STM32F405, L293DD, moteurs 30:1 à encodeurs, LiPo 2S).
+ * Liste par défaut : prix RELEVÉS en décembre 2026 (boutiques marocaines en ligne, sinon prix officiels du
+ * fabricant convertis à 1 USD ≈ 10,08 DH), détail et sources dans docs/BUDGET.md.
+ * Robot d'après la conception Micromouse d'IEEE at UCLA (Nucleo-F411RE, L293DD, moteurs Pololu 30:1 à encodeurs,
+ * capteurs IR à phototransistors, LiPo 2S). Labyrinthe 16 × 16 au format officiel (cases de 18 cm).
  */
 export function defaultBomLines(): BomLine[] {
   return [
-    line('Circuit imprimé (PCB) 2 couches', 'Fabrication sur mesure, finition ENIG, 90 × 100 mm', 'robot', 1, 180, ['chassis']),
-    line('Microcontrôleur STM32F405RGT6', 'ARM Cortex-M4 à 168 MHz + quartz 8 MHz', 'robot', 1, 140, ['mcu', 'crystal']),
-    line('Gyroscope (centrale inertielle)', 'IMU 6 axes : mesure précise des rotations', 'robot', 1, 55, ['imu']),
-    line('Driver moteurs L293DD', 'Double pont en H, 600 mA par canal', 'robot', 1, 40, ['driver']),
-    line('Régulateur 3,3 V AZ1117', 'Alimente la logique depuis la batterie', 'robot', 1, 8, ['regulator']),
-    line('Composants passifs CMS', 'Résistances, condensateurs et transistors', 'robot', 1, 45, ['resistors', 'capacitors', 'transistors']),
-    line('Connecteurs, interrupteur et boutons', 'JST, programmation SWD, marche/arrêt', 'robot', 1, 35, ['connectors', 'switches']),
-    line('LED et buzzer', '4 LED d\'état, LED d\'alimentation, buzzer', 'robot', 1, 15, ['leds', 'buzzer']),
-    line('Micromoteurs 30:1 + encodeurs magnétiques', 'Réducteur métal, mesure de la vitesse des roues', 'robot', 2, 230, ['motors']),
-    line('Roues + pneus silicone', 'Ø 24 mm, jantes imprimées en 3D', 'robot', 2, 30, ['wheels']),
-    line('Émetteurs infrarouges + supports 3D', 'LED IR 940 nm, une par capteur', 'robot', 4, 9, ['irEmitters']),
-    line('Récepteurs infrarouges', 'Phototransistors à filtre lumière du jour', 'robot', 4, 7, ['irReceivers']),
-    line('Batterie LiPo 2S 7,4 V', '1200 mAh, 25C', 'robot', 1, 120, ['battery']),
-    line('Plateau de base en MDF 18 mm', 'Panneaux 122 × 244 cm, sol peint en noir mat', 'maze', 4, 260, ['floor']),
-    line('Poteaux 12 × 12 × 50 mm', 'Un à chaque coin de cellule', 'maze', 288, 1, ['posts'], 'posts'),
-    line('Murs en MDF 168 × 50 × 12 mm', 'Quantité calculée sur ce labyrinthe', 'maze', 289, 3, ['walls'], 'walls'),
-    line('Peinture', 'Murs blancs, dessus rouges, vernis', 'maze', 1, 250, ['paint']),
-    line('Découpe, colle et visserie', 'Découpe CNC, colle à bois, vis', 'maze', 1, 200, []),
+    line('Circuit imprimé (PCB) 2 couches', 'JLCPCB, lot minimum de 5, port et taxes compris (devis à confirmer)', 'robot', 1, 250, ['chassis']),
+    line('Carte STM32 Nucleo-F411RE', 'Cortex-M4 100 MHz, programmateur ST-Link intégré (ElectroMaroc)', 'robot', 1, 320, ['mcu', 'crystal']),
+    line('Driver moteurs L293D(D) + support', 'Double pont en H 600 mA par canal', 'robot', 1, 30, ['driver']),
+    line('Régulateur 3,3 V AMS1117 / AZ1117', 'Alimente la logique depuis la batterie', 'robot', 1, 10, ['regulator']),
+    line('MOSFET BS170', 'Commutation des émetteurs infrarouges (MicroPlanet)', 'robot', 4, 4, ['transistors']),
+    line('Résistances et condensateurs', '≈ 16 résistances, 10 condensateurs (découplage, régulateur 10 µF / 22 µF)', 'robot', 1, 40, ['resistors', 'capacitors']),
+    line('Connecteurs, interrupteur, barrettes', 'JST PH 2 broches, interrupteur à glissière, barrettes 2 × 19 hautes', 'robot', 1, 60, ['connectors', 'switches']),
+    line('LED d\'état et buzzer', 'LED d\'alimentation, LED de debug, buzzer', 'robot', 1, 15, ['leds', 'buzzer']),
+    line('Gyroscope MPU-6050 (recommandé)', 'Accéléromètre + gyroscope 6 axes, virages précis', 'robot', 1, 40, ['imu']),
+    line('Micromoteurs Pololu 30:1 MP 6V + encodeurs', 'Réf. 2378 (24,95 $) + demi-kit encodeurs magnétiques 4760 (8,95 $ la paire)', 'robot', 2, 296, ['motors']),
+    line('Supports moteurs Pololu 1086', 'Paire de supports (2,95 $)', 'robot', 1, 30, []),
+    line('Roues Pololu 32 × 7 mm', 'Réf. 1088, la paire (4,45 $)', 'robot', 1, 45, ['wheels']),
+    line('Émetteurs infrarouges 850-880 nm', 'LED IR 5 mm, une par capteur (MicroPlanet)', 'robot', 4, 2, ['irEmitters']),
+    line('Récepteurs infrarouges (phototransistors)', 'Assortis à la longueur d\'onde des émetteurs', 'robot', 4, 3, ['irReceivers']),
+    line('Batterie LiPo 2S 7,4 V', '1300 à 1500 mAh, 25C', 'robot', 1, 220, ['battery']),
+    line('Chargeur équilibreur LiPo B3', 'Charge 2S / 3S en sécurité (A2itronic)', 'robot', 1, 220, []),
+    line('Frais d\'importation Pololu', 'Port ≈ 25 $ + droits de douane et TVA 20 % (estimation)', 'robot', 1, 540, []),
+    line('Visserie, entretoises, fils, étain', 'Montage et câblage', 'robot', 1, 50, []),
+    line('Plateau de base en MDF 18 mm', 'Panneaux 122 × 244 cm, brut à peindre (≈ 114 DH/m²)', 'maze', 4, 340, ['floor']),
+    line('Poteaux 12 × 12 × 50 mm', 'Tasseaux 12 × 12 recoupés, un à chaque coin de cellule', 'maze', 288, 0.6, ['posts'], 'posts'),
+    line('Murs en MDF 168 × 50 × 12 mm', 'Un panneau 12 mm ≈ 300 murs ; quantité calculée sur ce labyrinthe', 'maze', 289, 0.9, ['walls'], 'walls'),
+    line('Peinture', 'Sol noir mat 4 L, murs blancs 4 L, dessus rouges 1 L', 'maze', 1, 550, ['paint']),
+    line('Découpe en atelier, colle, transport', '≈ 70 m de coupe, colle à bois, livraison des panneaux (devis)', 'maze', 1, 700, []),
   ];
 }
 
@@ -125,7 +132,7 @@ export function defaultBuild(): BuildSettings {
     advance: 'auto',
     stepDur: 3,
     currency: 'DH',
-    note: 'Prix indicatifs (TTC) — à remplacer par vos prix réels',
+    note: 'Prix relevés au Maroc en décembre 2026 (TTC) — à confirmer par devis',
     lines: defaultBomLines(),
   };
 }

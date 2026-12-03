@@ -2,7 +2,8 @@
 
 Ce document fixe **le contenu de chaque slide**, **qui parle, et quand**, et **comment la simulation s'intègre**.
 Le projet repose sur la conception Micromouse d'IEEE at UCLA (https://projects.ieeebruins.com/micromouse/), avec
-STM32F405, capteurs infrarouges, moteurs à encodeurs et batterie LiPo 2S.
+carte STM32 Nucleo-F411RE, capteurs infrarouges, moteurs à encodeurs et batterie LiPo 2S. Budget détaillé avec sources :
+[BUDGET.md](BUDGET.md).
 
 ## 1. Répartition (15 min + questions)
 
@@ -69,7 +70,7 @@ de l'application fait apparaître une ligne à chaque clic : prévoir des lignes
 
 **5. Architecture du robot**
 - Message : *chaque composant a un rôle précis dans la chaîne percevoir, décider, agir.*
-- Visuel : schéma-bloc : batterie LiPo 7,4 V → régulateur 3,3 V → STM32 ; capteurs IR + gyroscope + encodeurs
+- Visuel : schéma-bloc : batterie LiPo 7,4 V → régulateur 3,3 V → STM32 (Nucleo) ; capteurs IR + gyroscope + encodeurs
   → STM32 → driver L293DD → 2 moteurs.
 
 **6. Les capteurs**

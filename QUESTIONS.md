@@ -31,10 +31,10 @@
 16. **« Plusieurs slides sur le même mur »** : interprété comme une option à deux niveaux — l'autoriser ou non, et
     choisir l'affichage « une à la fois » (fondu sur le même mur) ou « côte à côte » (mosaïque, la courante mise
     en avant). Désactivée, le nombre max d'arrêts est ignoré : une slide par arrêt.
-17. **Prix des composants (DH)** : les prix par défaut sont des **ordres de grandeur indicatifs**, pas des devis.
-    À remplacer dans « Composants et prix… » par vos prix réels (fournisseurs, factures). Les quantités de murs et de
-    poteaux sont comptées sur le labyrinthe généré (elles changent avec la seed) ; un vrai labyrinthe de compétition
-    a tous les murs amovibles (on peut saisir la quantité achetée à la place).
+17. **Prix des composants (DH)** : relevés en décembre 2026 (boutiques marocaines, sinon Pololu / JLCPCB convertis),
+    voir docs/BUDGET.md. Restent des estimations : port et taxes d'importation, découpe du labyrinthe, peinture
+    noire et rouge, petits composants. À confirmer par devis. Dans un navigateur qui a déjà l'ancienne liste :
+    « Composants et prix… » → « Rétablir la liste par défaut ».
 18. **Révélation bloc par bloc** : activée par défaut. Si une slide est mal découpée (blocs côte à côte sur les mêmes
     lignes, par exemple texte à gauche et image à droite), ils sont révélés ensemble ; mettre « Révélation du
     contenu : non » dans ⚙ pour cette slide.
