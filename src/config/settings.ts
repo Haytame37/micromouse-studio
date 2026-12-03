@@ -129,7 +129,7 @@ export function mountSettings(derived: () => Derived): SettingsZone {
     for (const r of [p.cover, p.closing, ...p.content]) if (r) names[r.assetId] = library.get(r.assetId)?.name ?? '';
     const data = { format: 'micromouseSlides', version: 1, exportedAt: new Date().toISOString(), project: p, assetNames: names };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const a = h('a', { href: URL.createObjectURL(blob), download: `micromouseSlides-config-${p.seed}.json` });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `micromouse-studio-config-${p.seed}.json` });
     document.body.append(a);
     a.click();
     a.remove();

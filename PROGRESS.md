@@ -1,4 +1,4 @@
-# PROGRESS — micromouseSlides
+# PROGRESS — Micromouse Studio
 
 Légende : ✅ fait · 🧪 testé (comment) · ⚠️ non testé / limite connue.
 Environnement de test : Fedora 44, Node 24.22, Chrome 158 headless piloté par Playwright (installé hors projet),

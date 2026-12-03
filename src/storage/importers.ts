@@ -402,7 +402,7 @@ function renderDemo(g: CanvasRenderingContext2D, i: number, n: number): void {
   const footer = () => {
     g.fillStyle = 'rgba(255,255,255,0.45)';
     g.font = '500 30px system-ui, "Segoe UI", sans-serif';
-    g.fillText('micromouseSlides · démo', 96, H - 56);
+    g.fillText('Micromouse Studio · démo', 96, H - 56);
     g.textAlign = 'right';
     g.fillText(`${i + 1} / ${n}`, W - 96, H - 56);
     g.textAlign = 'left';

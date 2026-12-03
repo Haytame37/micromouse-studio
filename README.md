@@ -1,8 +1,31 @@
-# micromouseSlides
+# Micromouse Studio
 
-Présentation interactive 3D, 100 % hors-ligne : un robot Micromouse parcourt un labyrinthe 16 × 16 réaliste
-et, à chaque arrêt, projette une ou plusieurs de tes slides sur le mur en face de lui. La slide de clôture
-s'affiche toujours sur le grand panneau au centre du labyrinthe. Le contenu se choisit dans l'interface, sans code.
+**Plateforme 3D autour du robot Micromouse**, dans le navigateur : présentation interactive, assemblage du robot
+et du labyrinthe avec leur coût, et à terme simulation.
+
+🔗 **Démo en ligne** : _lien à venir_ · Stack : TypeScript · three.js (WebGL 2) · Vite · pdf.js
+
+## Fonctionnalités
+
+- **Présentation dans un labyrinthe 3D** : un robot Micromouse parcourt un labyrinthe 16 × 16 réaliste et, à chaque
+  arrêt, projette tes slides sur le mur en face de lui (plein écran net ou projection 3D, plusieurs slides par mur).
+- **Assemblage en direct et coûts** : le robot puis le labyrinthe se construisent composant par composant, avec le
+  prix de chacun et le total qui monte (nomenclature modifiable, devise au choix).
+- **Animations des slides** : transitions variées et révélation du contenu bloc par bloc, détectée automatiquement
+  sur l'image (aucun réglage à refaire quand les slides changent).
+- **Sans code et hors-ligne** : tout se règle dans l'interface, tout est sauvegardé dans le navigateur ; aucune
+  requête réseau une fois installé.
+- **Qualité** : logique testée (76 tests unitaires), CI GitHub Actions, typage strict.
+
+## Feuille de route
+
+- [x] Présentation interactive dans le labyrinthe
+- [x] Assemblage du robot et du labyrinthe, coûts en DH
+- [x] Animations des slides et révélation bloc par bloc
+- [ ] Simulateur : exploration du labyrinthe par le robot (algorithme flood fill), vitesse et temps de course
+- [ ] Éditeur de labyrinthes (dessin des murs, import des labyrinthes de compétition)
+
+Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Démarrer (3 commandes)
 

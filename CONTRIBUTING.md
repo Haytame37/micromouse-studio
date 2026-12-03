@@ -1,11 +1,11 @@
-# Contribuer à micromouseSlides
+# Contribuer à Micromouse Studio
 
 ## Installation
 Prérequis : Node 22.18 ou plus récent (24 recommandé), git.
 
 ```bash
 git clone <url-du-depot>
-cd micromouseSlides
+cd micromouse-studio
 npm install
 npm run dev        # serveur de développement (rechargement auto)
 ```

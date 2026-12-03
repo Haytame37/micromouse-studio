@@ -1,4 +1,4 @@
-// micromouseSlides — routeur : écran de configuration (#/config) ↔ présentation (#/play?s=n).
+// Micromouse Studio — routeur : écran de configuration (#/config) ↔ présentation (#/play?s=n).
 
 import './config/styles.css';
 import { buildPlan, makeRef, syncManual, type PresentationPlan } from './core/project.ts';
@@ -46,7 +46,7 @@ function buildConfig(): HTMLElement {
   notice = h('div', { class: 'msgs', style: 'margin:8px 14px 0' });
   const logo = h('span', { class: 'brand-logo', html: '<svg width="18" height="18" viewBox="0 0 32 32"><path d="M4 4h24v4H8v8h10v4H8v8H4z" fill="#e33"/><circle cx="23" cy="23" r="5" fill="#35d3c0"/></svg>' });
   const top = h('header', { class: 'topbar' },
-    h('div', { class: 'brand' }, logo, h('span', {}, 'micromouseSlides', h('br'), h('small', {}, 'présentation interactive dans un labyrinthe 3D'))),
+    h('div', { class: 'brand' }, logo, h('span', {}, 'Micromouse Studio', h('br'), h('small', {}, 'présentation interactive dans un labyrinthe 3D'))),
     h('span', { class: 'spacer' }), save, pill, launch);
 
   const lib = mountLibrary({

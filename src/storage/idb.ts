@@ -46,7 +46,7 @@ export function openDb(): Promise<IDBDatabase> {
       resolve(db);
     };
     req.onerror = () => reject(wrapError(req.error));
-    req.onblocked = () => reject(new StorageError('Base locale bloquée par un autre onglet : ferme les autres onglets micromouseSlides.'));
+    req.onblocked = () => reject(new StorageError('Base locale bloquée par un autre onglet : ferme les autres onglets Micromouse Studio.'));
   });
   dbPromise.catch(() => {
     dbPromise = null;
