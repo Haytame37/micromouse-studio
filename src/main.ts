@@ -1,4 +1,4 @@
-// Micromouse Studio — routeur : écran de configuration (#/config) ↔ présentation (#/play?s=n).
+// Micromouse Studio — routeur : configuration (#/config) ↔ présentation (#/play?s=n) ↔ simulateur (#/sim).
 
 import './config/styles.css';
 import { buildPlan, makeRef, syncManual, type PresentationPlan } from './core/project.ts';
@@ -9,6 +9,7 @@ import { addAllToPlan, forgetAssets, insertAssets, mountPlan, usageCount, type D
 import { generateDemoSlides } from './storage/importers.ts';
 import { mountSettings } from './config/settings.ts';
 import type { Player, UrlPos } from './play/engine.ts';
+import type { SimHandle } from './sim/index.ts';
 
 const app = document.getElementById('app') as HTMLElement;
 
@@ -46,9 +47,13 @@ function buildConfig(): HTMLElement {
   const save = h('span', { class: 'save-state' });
   notice = h('div', { class: 'msgs', style: 'margin:8px 14px 0' });
   const logo = h('span', { class: 'brand-logo', html: '<svg width="18" height="18" viewBox="0 0 32 32"><path d="M4 4h24v4H8v8h10v4H8v8H4z" fill="#e33"/><circle cx="23" cy="23" r="5" fill="#35d3c0"/></svg>' });
+  const simBtn = h('button', { class: 'sim-open', title: 'Simuler les algorithmes sur le labyrinthe de la présentation (touche S pendant la présentation)' }, 'Simulateur');
+  simBtn.onclick = () => {
+    location.hash = '#/sim';
+  };
   const top = h('header', { class: 'topbar' },
-    h('div', { class: 'brand' }, logo, h('span', {}, 'Micromouse Studio', h('br'), h('small', {}, 'présentation interactive dans un labyrinthe 3D'))),
-    h('span', { class: 'spacer' }), save, pill, launch);
+    h('div', { class: 'brand' }, logo, h('span', {}, 'Micromouse Studio', h('br'), h('small', {}, 'présentation et simulation dans un labyrinthe 3D'))),
+    h('span', { class: 'spacer' }), save, simBtn, pill, launch);
 
   const lib = mountLibrary({
     addToPlan: (ids) => insertAssets(ids),
@@ -177,7 +182,39 @@ async function showPlay(plan: PresentationPlan, s: UrlPos | null): Promise<void>
   }
 }
 
+// ---------------------------------------------------------------------------
+// Simulateur
+// ---------------------------------------------------------------------------
+
+let simHandle: SimHandle | null = null;
+let simEl: HTMLElement | null = null;
+
+async function showSim(): Promise<void> {
+  player?.suspend();
+  if (configEl) configEl.classList.add('hidden');
+  if (simHandle) return;
+  const { mountSimulation } = await import('./sim/index.ts');
+  if (simHandle || parseHash().route !== 'sim') return;
+  simEl = h('div', { class: 'sim-page' });
+  app.append(simEl);
+  try {
+    simHandle = mountSimulation(simEl, derived().plan.search.maze, { onClose: () => (location.hash = '#/config'), closeLabel: 'Retour au Studio' });
+  } catch (e) {
+    closeSim();
+    location.hash = '#/config';
+    showNotice(`Impossible d'ouvrir le simulateur (${(e as Error).message}). Vérifie que WebGL est activé.`, 'error');
+  }
+}
+
+function closeSim(): void {
+  simHandle?.dispose();
+  simHandle = null;
+  simEl?.remove();
+  simEl = null;
+}
+
 function showConfig(): void {
+  closeSim();
   player?.suspend();
   if (!configEl) {
     configEl = buildConfig();
@@ -187,8 +224,9 @@ function showConfig(): void {
   refreshConfig?.();
 }
 
-function parseHash(): { route: 'config' | 'play'; s: UrlPos | null } {
+function parseHash(): { route: 'config' | 'play' | 'sim'; s: UrlPos | null } {
   const hsh = location.hash || '#/config';
+  if (hsh.startsWith('#/sim')) return { route: 'sim', s: null };
   const m = /^#\/play(?:\?([sb])=(\d+))?/.exec(hsh);
   if (m) return { route: 'play', s: m[1] !== undefined ? { kind: m[1] as 's' | 'b', n: parseInt(m[2], 10) } : null };
   return { route: 'config', s: null };
@@ -196,6 +234,11 @@ function parseHash(): { route: 'config' | 'play'; s: UrlPos | null } {
 
 async function route(): Promise<void> {
   const r = parseHash();
+  if (r.route === 'sim') {
+    await showSim();
+    return;
+  }
+  closeSim();
   if (r.route === 'play') {
     const { plan, validation } = derived();
     if (!validation.ok) {

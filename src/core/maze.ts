@@ -5,6 +5,9 @@
 //  - directions : 0 = Nord (+y), 1 = Est (+x), 2 = Sud (−y), 3 = Ouest (−x).
 //  - walls[idx] : masque de bits, bit d = mur présent sur le côté d de la cellule.
 //  - zone d'arrivée : bloc central 2×2 (7..8, 7..8), une seule entrée.
+//  - labyrinthe « de compétition » : des boucles, et un but que les suiveurs de mur ne trouvent pas.
+
+import { wallFollowerReachesGoal } from './solvers.ts';
 
 export const SIZE = 16;
 export const NORTH = 0;
@@ -118,7 +121,7 @@ const CENTER_DOORS: ReadonlyArray<readonly [number, number, number]> = [
 ];
 
 /**
- * Labyrinthe parfait par DFS (backtracker itératif) piloté par Mulberry32.
+ * Labyrinthe par DFS (backtracker itératif) piloté par Mulberry32, puis rendu « de compétition ».
  * Le bloc central 2×2 est traité comme un seul nœud feuille : on construit l'arbre couvrant
  * des 251 autres cellules, puis on ouvre UNE seule porte vers le centre. La cellule de départ
  * est elle aussi une feuille (ouverte uniquement au nord), comme dans les règles officielles.
@@ -167,6 +170,14 @@ export function generateMaze(seed: number): Maze {
   // Une seule porte vers le centre.
   const door = CENTER_DOORS[Math.floor(rnd() * CENTER_DOORS.length)];
   carve(walls, door[0], door[1], door[2]);
+  // Comme en compétition : des boucles, et des murs du centre qui ne touchent pas le reste (piège à suiveurs de mur).
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const w = competitionize(walls, rnd);
+    if (w) {
+      walls.set(w);
+      break;
+    }
+  }
   return {
     seed: s,
     walls,
@@ -174,6 +185,143 @@ export function generateMaze(seed: number): Maze {
     entranceCell: idx(door[0] + DX[door[2]], door[1] + DY[door[2]]),
     entranceDir: door[2],
   };
+}
+
+// ---------------------------------------------------------------------------
+// Labyrinthe « de compétition »
+// ---------------------------------------------------------------------------
+//
+// Segments intérieurs : H(x, y) = mur horizontal entre (x, y − 1) et (x, y), de poteau (x, y) à (x + 1, y) ;
+// V(x, y) = mur vertical entre (x − 1, y) et (x, y), de poteau (x, y) à (x, y + 1).
+
+type Seg = readonly [kind: 0 | 1, x: number, y: number];
+
+function segGet(w: Uint8Array, [k, x, y]: Seg): boolean {
+  return k === 0 ? (w[idx(x, y)] & (1 << SOUTH)) !== 0 : (w[idx(x, y)] & (1 << WEST)) !== 0;
+}
+function segSet(w: Uint8Array, [k, x, y]: Seg, on: boolean): void {
+  const [a, da, b, db] = k === 0 ? [idx(x, y), SOUTH, idx(x, y - 1), NORTH] : [idx(x, y), WEST, idx(x - 1, y), EAST];
+  if (on) {
+    w[a] |= 1 << da;
+    w[b] |= 1 << db;
+  } else {
+    w[a] &= ~(1 << da);
+    w[b] &= ~(1 << db);
+  }
+}
+function segEnds([k, x, y]: Seg): [number, number, number, number] {
+  return k === 0 ? [x, y, x + 1, y] : [x, y, x, y + 1];
+}
+/** Segments intérieurs touchant le poteau (px, py). */
+function postSegs(px: number, py: number): Seg[] {
+  const out: Seg[] = [];
+  if (py >= 1 && py <= SIZE - 1) {
+    if (px <= SIZE - 1) out.push([0, px, py]);
+    if (px >= 1) out.push([0, px - 1, py]);
+  }
+  if (px >= 1 && px <= SIZE - 1) {
+    if (py <= SIZE - 1) out.push([1, px, py]);
+    if (py >= 1) out.push([1, px, py - 1]);
+  }
+  return out;
+}
+const inBox = (px: number, py: number) => px >= 7 && px <= 9 && py >= 7 && py <= 9;
+function postCount(w: Uint8Array, px: number, py: number): number {
+  if (px === 0 || py === 0 || px === SIZE || py === SIZE) return 1; // poteau du bord
+  let n = 0;
+  for (const sg of postSegs(px, py)) if (segGet(w, sg)) n++;
+  return n;
+}
+function allConnected(w: Uint8Array): boolean {
+  const seen = new Uint8Array(SIZE * SIZE);
+  const stack = [0];
+  seen[0] = 1;
+  let count = 1;
+  while (stack.length) {
+    const c = stack.pop() as number;
+    for (let d = 0; d < 4; d++) {
+      if (w[c] & (1 << d)) continue;
+      const nx = cx(c) + DX[d];
+      const ny = cy(c) + DY[d];
+      if (!inBounds(nx, ny)) continue;
+      const n = idx(nx, ny);
+      if (!seen[n]) {
+        seen[n] = 1;
+        count++;
+        stack.push(n);
+      }
+    }
+  }
+  return count === SIZE * SIZE;
+}
+function shuffle<T>(a: T[], rnd: () => number): T[] {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/**
+ * Transforme le labyrinthe parfait en labyrinthe de compétition :
+ *  1. les murs qui partent des poteaux du carré central sont retirés : les murs du but forment une « île »
+ *     qui ne touche ni le bord ni les autres murs, donc un robot qui longe un mur n'y entre jamais ;
+ *  2. chaque poteau garde au moins un mur (règle IEEE / UKMARS) ;
+ *  3. 10 à 16 murs intérieurs sont ouverts : plusieurs chemins, le plus court n'est pas forcément le plus rapide.
+ * Renvoie null si les suiveurs de mur atteignent quand même le but (on réessaie).
+ */
+function competitionize(src: Uint8Array, rnd: () => number): Uint8Array | null {
+  const w = new Uint8Array(src);
+  // 1. île centrale
+  for (let px = 7; px <= 9; px++) {
+    for (let py = 7; py <= 9; py++) {
+      if (px === 8 && py === 8) continue;
+      for (const sg of postSegs(px, py)) {
+        const [ax, ay, bx, by] = segEnds(sg);
+        if (!(inBox(ax, ay) && inBox(bx, by))) segSet(w, sg, false);
+      }
+    }
+  }
+  // 2. poteaux devenus nus : on y pose un mur qui ne touche pas l'île et ne coupe pas le labyrinthe
+  for (let px = 1; px < SIZE; px++) {
+    for (let py = 1; py < SIZE; py++) {
+      if (inBox(px, py) || postCount(w, px, py) > 0) continue;
+      const cands = shuffle(postSegs(px, py).filter((sg) => {
+        const [ax, ay, bx, by] = segEnds(sg);
+        return !inBox(ax, ay) && !inBox(bx, by);
+      }), rnd);
+      let placed = false;
+      for (const sg of cands) {
+        segSet(w, sg, true);
+        if (allConnected(w)) {
+          placed = true;
+          break;
+        }
+        segSet(w, sg, false);
+      }
+      if (!placed) return null;
+    }
+  }
+  // 3. boucles
+  const segs: Seg[] = [];
+  for (let y = 1; y < SIZE; y++) for (let x = 0; x < SIZE; x++) segs.push([0, x, y]);
+  for (let y = 0; y < SIZE; y++) for (let x = 1; x < SIZE; x++) segs.push([1, x, y]);
+  shuffle(segs, rnd);
+  const want = 10 + Math.floor(rnd() * 7);
+  let opened = 0;
+  for (const sg of segs) {
+    if (opened >= want) break;
+    if (!segGet(w, sg)) continue;
+    const [ax, ay, bx, by] = segEnds(sg);
+    if (inBox(ax, ay) || inBox(bx, by)) continue; // murs du but et de l'île : intouchables
+    if (sg[0] === 1 && sg[1] === 1 && sg[2] === 0) continue; // mur est de la case de départ
+    if (postCount(w, ax, ay) < 2 || postCount(w, bx, by) < 2) continue;
+    segSet(w, sg, false);
+    opened++;
+  }
+  const g = { name: '', size: SIZE, walls: w };
+  if (wallFollowerReachesGoal(g, 'left') || wallFollowerReachesGoal(g, 'right')) return null;
+  return w;
 }
 
 // ---------------------------------------------------------------------------

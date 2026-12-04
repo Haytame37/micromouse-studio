@@ -30,6 +30,9 @@ Autres commandes : `npm test` (tests unitaires), `npm run build` (vérification 
 ## Repères dans le code
 - `src/core/` : logique pure, testée (labyrinthe, navigation, nomenclature et prix, détection des blocs).
 - `src/play/` : rendu 3D (three.js) : robot, monde, slides, assemblage, HUD.
+- `src/core/grid.ts` et `src/core/solvers.ts` : grille N × N, formats mms (.txt, .num), règles, exploration,
+  speed run, chrono et score (logique pure, testée dans `tests/sim.test.ts`).
+- `src/sim/` : interface et vue 3D du simulateur, labyrinthes de compétition (`src/sim/mazes/`).
 - `src/config/` : écrans de préparation (bibliothèque, plan, paramètres, éditeur de composants).
 - `src/storage/` : stockage local (IndexedDB) et import des slides.
 - `tests/` : tests unitaires (`node --test`).

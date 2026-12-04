@@ -231,6 +231,10 @@ export class Player {
         if (st && st.slides.length) this.gotoSlide(st.slides[0], false);
       },
       gotoClosing: () => this.director && this.director.end(),
+      simulation: () => {
+        this.setMenu(false);
+        void this.openSim();
+      },
     });
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', stencil: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -500,6 +504,7 @@ export class Player {
   /** Masque le lecteur sans perdre l'état (retour à la configuration). */
   suspend(): void {
     this.suspended = true;
+    this.sim?.dispose();
     this.stop();
     this.root.classList.add('hidden');
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
@@ -1251,8 +1256,39 @@ export class Player {
     else void document.documentElement.requestFullscreen?.().catch(() => this.hud.toast('Plein écran refusé par le navigateur'));
   }
 
+  // -------------------------------------------------------------------------
+  // Simulation (touche S) : s'ouvre par-dessus la présentation, sur le même labyrinthe
+  // -------------------------------------------------------------------------
+
+  private sim: { dispose(): void } | null = null;
+
+  async openSim(): Promise<void> {
+    if (this.sim || !this.plan) return;
+    const maze = this.plan.search.maze;
+    this.sim = { dispose: () => undefined };
+    this.stop();
+    const layer = document.createElement('div');
+    layer.className = 'sim-layer';
+    this.root.append(layer);
+    const close = () => {
+      handle?.dispose();
+      layer.remove();
+      this.sim = null;
+      if (!this.suspended) this.start();
+    };
+    let handle: { dispose(): void } | null = null;
+    try {
+      const { mountSimulation } = await import('../sim/index.ts');
+      handle = mountSimulation(layer, maze, { onClose: close, closeLabel: 'Retour à la présentation' });
+      this.sim = { dispose: close };
+    } catch (e) {
+      close();
+      this.hud.toast(`Simulation indisponible : ${(e as Error).message}`);
+    }
+  }
+
   private onKey = (e: KeyboardEvent): void => {
-    if (this.suspended || this.root.classList.contains('hidden') || !this.director) return;
+    if (this.suspended || this.root.classList.contains('hidden') || !this.director || this.sim) return;
     const d = this.director;
     const k = e.key;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1337,6 +1373,9 @@ export class Player {
         this.hud.toast(d.buildPaused ? 'Assemblage en pause (P pour reprendre)' : 'Assemblage : reprise');
         break;
       }
+      case 's': case 'S':
+        void this.openSim();
+        break;
       case 'o': case 'O':
         if (d.stateName === 'BUILD') break;
         this.topView = !this.topView;

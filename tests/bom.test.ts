@@ -12,8 +12,8 @@ test('nombre de murs et de poteaux calculé sur le labyrinthe', () => {
   const maze = generateMaze(2026);
   const c = mazeCounts(maze);
   assert.equal(c.posts, 17 * 17 - 1);
-  // labyrinthe parfait 16 × 16 : 544 murs possibles − 255 ouvertures − ouvertures du centre (≥ 3)
-  assert.ok(c.walls >= 280 && c.walls <= 289, `murs = ${c.walls}`);
+  // 544 murs possibles − 255 ouvertures d'un labyrinthe parfait − centre − boucles de compétition (10 à 16 + île)
+  assert.ok(c.walls >= 255 && c.walls <= 285, `murs = ${c.walls}`);
 });
 
 test('totaux : robot, labyrinthe, total au centime près', () => {

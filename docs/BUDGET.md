@@ -1,7 +1,8 @@
 # Budget du projet Micromouse (équipe, décembre 2026)
 
-**Robot : 1 552 DH · Labyrinthe : 3 622 DH · Total : 5 174 DH TTC.** Ce sont les valeurs par défaut de
-Micromouse Studio (séquence d'assemblage).
+**Robot : 1 552 DH · Labyrinthe : 3 609 DH · Total : 5 161 DH TTC.** Ce sont les valeurs par défaut de
+Micromouse Studio (séquence d'assemblage), avec les murs comptés sur le labyrinthe de la présentation (seed 2026,
+diaporama de 19 slides : 274 murs).
 
 Ce budget réunit les trois relevés de l'équipe : le diaporama v12c, le classeur `micromouse_prices_MAD.xlsx` et
 le relevé fait avec Micromouse Studio. Pour chaque ligne, on garde le prix lu directement sur la page du vendeur,
@@ -45,7 +46,7 @@ port** (prix inconnu, à lire au moment de payer sur pololu.com, ≈ 250 DH esti
 kit N20, ce qui donne un robot à environ 2 450 DH. Avantages : moteurs plus réguliers, encodeurs mieux documentés.
 Inconvénients : délai, douane, et deux références en rupture de stock (commande en attente acceptée).
 
-## Labyrinthe 16 × 16 (3 622 DH)
+## Labyrinthe 16 × 16 (3 609 DH)
 
 Format officiel : cases de 18 cm, murs de 5 cm de haut et 1,2 cm d'épaisseur. Base d'environ 2,9 × 2,9 m
 (≈ 8,4 m²).
@@ -53,19 +54,19 @@ Format officiel : cases de 18 cm, murs de 5 cm de haut et 1,2 cm d'épaisseur. B
 | Élément | Qté | Prix unit. (DH) | Total (DH) | Source / calcul |
 |---|---|---|---|---|
 | Plateau MDF 18 mm brut 122 × 244 cm | 4 | 340 | 1 360 | Le Chantier : 250 à 420 DH le panneau (85 à 140 DH/m²). L'offre Convxa (114 DH/m²) impose 176 m² minimum |
-| Poteaux 12 × 12 × 50 mm | 288 | 0,6 | 173 | 14,4 m de tasseau 12 × 12 ; **estimation** (tasseau 18 × 18 de 2,40 m : 41,90 DH chez Mr.Bricolage) |
-| Murs MDF 168 × 50 × 12 mm | 288 | 0,9 | 259 | un panneau de 12 mm donne ≈ 300 murs ; prix du 12 mm **estimé** entre le 6 et le 18 mm |
+| Poteaux 12 × 12 × 50 mm | 288 | 0,6 | 172,80 | 14,4 m de tasseau 12 × 12 ; **estimation** (tasseau 18 × 18 de 2,40 m : 41,90 DH chez Mr.Bricolage) |
+| Murs MDF 168 × 50 × 12 mm | 274 | 0,9 | 246,60 | un panneau de 12 mm donne ≈ 300 murs ; prix du 12 mm **estimé** entre le 6 et le 18 mm |
 | Peinture (sol noir mat, murs blancs, dessus rouges) | 1 | 550 | 550 | blanc acrylique 4 kg ≈ 235 DH (Bricoma) ; noir mat et rouge **estimés** |
 | Chronomètre (barrières IR, Arduino, LCD 16 × 2, bip, câbles) | 1 | 280 | 280 | relevé v12c : chrono 170, écran + bip 58, câbles 46, barrières 2 × 4 DH |
 | Découpe en atelier, montage, transport | 1 | 1 000 | 1 000 | **provision** : ≈ 70 m de coupe, colle, livraison ; aucun tarif public, demander 2 ou 3 devis |
 
-L'application calcule les quantités de murs et de poteaux sur le labyrinthe généré : environ 288 murs, dont les
-64 du bord, pour un labyrinthe à chemin unique. Un labyrinthe de compétition reconfigurable demande le jeu
+L'application calcule les quantités de murs et de poteaux sur le labyrinthe généré : de 267 à 276 murs selon la
+seed (dont les 64 du bord), car le labyrinthe a des boucles et un but isolé, comme en compétition. Un labyrinthe de compétition reconfigurable demande le jeu
 complet, soit 544 emplacements de murs : prévoir un 2e panneau de 12 mm.
 
 ## Pistes d'économie (pour la slide « Budget »)
 
-1. **Labyrinthe partagé** avec le club ou l'école, ou réduit à 8 × 8 pour les tests : environ 800 DH au lieu de 3 622.
+1. **Labyrinthe partagé** avec le club ou l'école, ou réduit à 8 × 8 pour les tests : environ 800 DH au lieu de 3 609.
 2. **Commande groupée** entre équipes : le port et le lot de 5 PCB sont fixes, leur coût se partage.
 3. **Chargeur et batterie** mutualisés entre plusieurs robots.
 

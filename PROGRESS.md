@@ -9,7 +9,7 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
 | Vérification | Résultat |
 |---|---|
 | `npm run build` (tsc strict + Vite) | 🧪 passe, sans erreur |
-| `npm test` (node:test, sans dépendance) | 🧪 **58 / 58** verts |
+| `npm test` (node:test, sans dépendance) | 🧪 **82 / 82** verts |
 | Scripts dans un chemin avec « & » et espaces | 🧪 `build`, `test`, `dev`, `preview` OK sous Linux (`…/R&D Projets & Tests/…`) · ⚠️ Windows cmd non testé (aucune machine Windows) |
 | Requêtes réseau externes | 🧪 **0** (configuration, import PDF, présentation complète, mode dev et build) |
 | Erreurs console | 🧪 0 sur tous les parcours automatisés |
@@ -31,8 +31,8 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
    validation en ligne (arrêt vide, capacité, clôture, plafond par arrêt, ratios mixtes), aperçu 2D en direct,
    paramètres, raccourcis, export / import JSON (P2 ; export 🧪, import ⚠️ non automatisé). Mise en page à
    onglets sous 1100 px 🧪.
-3. **Labyrinthe, monde, robot, navigation, panneaux** ✅ 🧪 — DFS parfait Mulberry32 (centre 2×2 fusionné, une
-   seule entrée, départ ouvert au nord), BFS, arrêts = virages face à un mur (écart ≥ 2), recherche de seed
+3. **Labyrinthe, monde, robot, navigation, panneaux** ✅ 🧪 — DFS Mulberry32 (centre 2×2 fusionné, une
+   seule entrée, départ ouvert au nord) rendu « de compétition » (boucles, but en île, un mur par poteau), BFS, arrêts = virages face à un mur (écart ≥ 2), recherche de seed
    (≤ 2000), trajectoire à virages lissés + pivots sur place, plusieurs slides par arrêt (fondu 400 ms, pastilles).
 4. **Scénario complet** ✅ 🧪 — couverture + incrustation 3D (coins arrondis, rotation lente, LED qui respire),
    cinématique 4,5 s une seule fois (Maj+Début la rejoue), arrêts en lecture, arrivée + célébration (rotation,
@@ -69,6 +69,11 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
    IndexedDB atteint (message prévu), slide manquante affichée en image de remplacement (logique en place,
    validée par test unitaire côté validation).
 8. **Tests et documentation** ✅ — README (3 commandes, touches, conseils salle), ce fichier, QUESTIONS.md.
+9. **Simulateur (4 décembre 2026)** ✅ 🧪 — moteur Python de l'équipe porté en TypeScript (`src/core/grid.ts`,
+   `src/core/solvers.ts`) : main gauche / droite, floodfill, exploration complète, speed run BFS / Dijkstra / A*,
+   chrono (profil trapézoïdal) et score APEC ; formats mms .txt / .num ; 13 labyrinthes de compétition réels ;
+   générateur « de compétition » (boucles, but en île). 🧪 `tests/sim.test.ts` (6 tests) ; parcours Playwright
+   (`#/sim`, touche S en présentation puis Échap, menu pause, 3 tailles d'écran) : 0 erreur console.
 
 ## Mesures (navigateur headless, GPU AMD Radeon Vega 8 intégré, 1920 × 1080, DPR 1, 25 slides)
 
@@ -154,4 +159,4 @@ Autres chiffres mesurés :
 - Audio (moteurs, bip du buzzer à chaque arrêt) — interdit par le cahier des charges.
 - Vue présentateur (notes + slide suivante sur un second écran) — interdit par le cahier des charges.
 - Autres tailles de labyrinthe (8 × 8 pour les petites présentations, 32 × 32 « half-size ») — interdit.
-- Mode « exploration floodfill » : le robot cartographie réellement le labyrinthe avant la course rapide.
+- Mode « exploration floodfill » dans la présentation elle-même (aujourd'hui : dans le simulateur, touche S).

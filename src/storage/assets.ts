@@ -21,7 +21,7 @@ class ProjectStore {
   async load(): Promise<void> {
     const r = await get<{ id: string; data: unknown }>(STORE_PROJECT, 'current');
     this.project = sanitizeProject(r?.data ?? null);
-    if (!r) this.project.seed = 1 + Math.floor(Math.random() * 99999);
+    // première visite : seed 2026, le labyrinthe du diaporama et de la documentation de l'équipe
     this.version++;
     this.emit();
   }

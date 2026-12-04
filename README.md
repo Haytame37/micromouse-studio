@@ -1,7 +1,7 @@
 # Micromouse Studio
 
 **Plateforme 3D autour du robot Micromouse**, dans le navigateur : présentation interactive, assemblage du robot
-et du labyrinthe avec leur coût, et à terme simulation.
+et du labyrinthe avec leur coût, et simulateur des algorithmes d'exploration.
 
 🔗 **Démo en ligne : [micromouse-studio.vercel.app](https://micromouse-studio.vercel.app)** (une présentation de démonstration est prête dès la première visite) · Stack : TypeScript · three.js (WebGL 2) · Vite · pdf.js
 
@@ -11,19 +11,27 @@ et du labyrinthe avec leur coût, et à terme simulation.
   arrêt, projette tes slides sur le mur en face de lui (plein écran net ou projection 3D, plusieurs slides par mur).
 - **Assemblage en direct et coûts** : le robot puis le labyrinthe se construisent composant par composant, avec le
   prix de chacun et le total qui monte (nomenclature modifiable, devise au choix).
+- **Simulateur** : la souris explore le labyrinthe à l'aveugle (suivi de mur, floodfill, exploration complète),
+  revient au départ puis fait son speed run (BFS, Dijkstra ou A* avec coût des virages). Chrono, score de
+  compétition (APEC), carte mentale au sol (murs découverts, numéros du floodfill), comparaison des algorithmes,
+  vrais labyrinthes de compétition (UK, All America, Japon 32 × 32), import / export au format du simulateur mms.
+  Accessible depuis l'écran principal ou **en pleine présentation (touche S)**, sur le même labyrinthe.
 - **Animations des slides** : transitions variées et révélation du contenu bloc par bloc, détectée automatiquement
   sur l'image (aucun réglage à refaire quand les slides changent).
 - **Sans code et hors-ligne** : tout se règle dans l'interface, tout est sauvegardé dans le navigateur ; aucune
   requête réseau une fois installé.
-- **Qualité** : logique testée (76 tests unitaires), CI GitHub Actions, typage strict.
+- **Qualité** : logique testée (82 tests unitaires), CI GitHub Actions, typage strict.
 
 ## Feuille de route
 
 - [x] Présentation interactive dans le labyrinthe
 - [x] Assemblage du robot et du labyrinthe, coûts en DH
 - [x] Animations des slides et révélation bloc par bloc
-- [ ] Simulateur : exploration du labyrinthe par le robot (algorithme flood fill), vitesse et temps de course
-- [ ] Éditeur de labyrinthes (dessin des murs, import des labyrinthes de compétition)
+- [x] Simulateur : exploration à l'aveugle, speed run, chrono et score, comparaison des algorithmes
+- [x] Labyrinthes de compétition : import / export .txt et .num (simulateur mms), contrôle des règles
+- [ ] Conversion d'une photo de labyrinthe en grille (aujourd'hui : outil Python OpenCV de l'équipe, puis import du .txt)
+- [ ] Éditeur de labyrinthes (dessin des murs)
+- [ ] Diagonales et virages lissés dans le speed run
 
 Contribuer : voir [CONTRIBUTING.md](CONTRIBUTING.md). Plan de la présentation et répartition de l'équipe : [docs/PLAN_PRESENTATION.md](docs/PLAN_PRESENTATION.md).
 
@@ -67,7 +75,8 @@ pdfjs servis localement.
    nomenclature : nom, précision, catégorie (micromouse / labyrinthe), quantité (saisie, ou **comptée sur le
    labyrinthe généré** pour les murs et les poteaux), prix unitaire, ordre d'apparition (↑ ↓), pièces 3D animées
    avec la ligne. Avancement automatique (durée par composant) ou au clic, devise (DH par défaut), mention sous le
-   total. Prix par défaut **relevés au Maroc en décembre 2026** (robot 1 552 DH, labyrinthe 3 622 DH), détail et
+   total. Prix par défaut **relevés au Maroc en décembre 2026** (robot 1 552 DH ; labyrinthe 3 609 DH avec les
+   274 murs du labyrinthe de la présentation), détail et
    sources dans [docs/BUDGET.md](docs/BUDGET.md) ; à confirmer par devis.
 
 Tout est sauvegardé automatiquement dans le navigateur (IndexedDB) et restauré à la réouverture.
@@ -93,8 +102,9 @@ l'assemblage) garde la position (rechargement sans perte).
 | Q | Qualité : auto → haute → basse |
 | D | Mesures de performance (FPS, 1 % low, draw calls, triangles, mémoire, temps JS) |
 | C | Activer / désactiver « clic = suivant » |
+| S | Simulateur, sur le labyrinthe de la présentation (Échap pour revenir à la même slide) |
 | . ou B | Écran noir |
-| Échap | Menu pause (reprendre, retour à la configuration sans perdre l'état, plein écran, qualité) |
+| Échap | Menu pause (reprendre, simulation, retour à la configuration sans perdre l'état, plein écran, qualité) |
 
 Déroulé : slide de garde plein écran avec le labyrinthe vivant en incrustation → **assemblage en direct** (le PCB
 arrive sur un podium, puis chaque composant se pose avec sa fiche et son prix, le ticket de caisse s'imprime à droite
@@ -119,6 +129,36 @@ quand tu veux) :
   sont remplacés par le fond reconstruit de la slide (invisible). Une slide atteinte en reculant s'affiche en entier.
   Les photos pleine page et les slides à un seul bloc s'affichent directement. Aperçu des blocs détectés dans ⚙.
 
+## Simulateur
+
+Bouton **Simulateur** de l'écran principal (URL `#/sim`), ou touche **S** pendant la présentation.
+
+1. **Exploration à l'aveugle** : la souris ne connaît que le bord. *Main gauche / droite* : longe toujours le même
+   mur (échoue quand le but est une « île », comme en compétition). *Floodfill* : numérote les cases jusqu'au but en
+   supposant ouverts les murs inconnus, avance vers le plus petit numéro, recalcule à chaque mur découvert, puis revient
+   au départ en continuant d'apprendre. *Exploration complète* : visite toutes les cases avant de courir.
+2. **Speed run** sur la carte apprise : *BFS* (moins de cases), *Dijkstra* et *A\** (cases + virages ; même chemin,
+   A* développe moins d'états).
+3. **Score** = temps du run + temps passé à explorer ÷ 30 (règle APEC). Le temps vient d'un modèle de notre robot
+   (0,5 m/s en exploration, 1,5 m/s et 2 m/s² en ligne droite, virages à 0,5 m/s), réglable dans « Hypothèses du
+   robot ». Capteurs parfaits et pas de glissement : la simulation est optimiste.
+
+| Touche | Action |
+|---|---|
+| Espace | Lecture / pause |
+| ← / → | Étape précédente / suivante |
+| Début / Fin | Recommencer / aller à la fin |
+| + / − | Vitesse de lecture (×1 à ×20) |
+| 1 à 4 | Main gauche, main droite, floodfill, exploration complète |
+| V | Caméra : ensemble → dessus → suivre le robot |
+| C | Tableau comparatif (export CSV) |
+| Échap | Fermer |
+
+Le générateur produit des labyrinthes **de compétition** : un seul accès au but, un mur sur chaque poteau, des
+boucles (le plus court n'est pas toujours le plus rapide) et des murs du but qui ne touchent rien (les suiveurs de
+mur échouent). Le moteur de simulation est la version TypeScript du moteur Python de l'équipe
+(`src/core/solvers.ts`), testée sur 13 labyrinthes de compétition réels.
+
 ## Conseils pour la salle
 
 - **Teste sur le projecteur de la salle**, en plein écran (F), avec la touche D : la qualité « Auto » ajuste
@@ -137,7 +177,9 @@ quand tu veux) :
 ## Structure
 
 ```
-src/core/     logique pure testée sous Node (labyrinthe, répartition, navigation, validation)
+src/core/     logique pure testée sous Node (labyrinthe, répartition, navigation, validation,
+              grille et formats mms, algorithmes de simulation, chrono et score)
+src/sim/      simulateur (interface, vue 3D, labyrinthes de compétition)
 src/storage/  IndexedDB, bibliothèque d'assets, imports (images, PDF via pdfjs local, démo)
 src/config/   écran de configuration (bibliothèque, plan, paramètres, aperçu 2D, styles)
 src/play/     présentation 3D (moteur, monde, textures, robot, panneaux, caméra, effets, HUD, timeline, perf)

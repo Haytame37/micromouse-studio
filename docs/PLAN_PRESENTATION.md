@@ -17,7 +17,7 @@ répond à une question : quelles sont les règles ? comment le robot perçoit-i
 | 2:00 | **Partie 1 : le défi** (règles, compétitions, notation) | A | slides 1 à 5 |
 | 5:00 | **Partie 2 : le robot** (architecture, capteurs, glissement, budget) | B | slides 6 à 9 |
 | 8:00 | **Partie 3 : le cerveau** (graphe, algorithmes) | C | slides 10 à 14 |
-| 11:30 | **Démo de la simulation** | C | simulation (plein écran) |
+| 11:30 | **Démo de la simulation** | C | simulateur du Studio (touche S, slide 15) |
 | 13:30 | **Conclusion** (les meilleurs, bilan, suite) | A | slides 15 et 16 |
 | 15:00 | Merci, questions | tous | slide de clôture (centre du labyrinthe) |
 
@@ -36,8 +36,8 @@ filière, l'établissement, l'encadrant et la date.
 
 **Assemblage en direct (B, 1 min 30)** : dans l'application, avancement au clic.
 - À dire : une phrase par famille de composants (« le cerveau… les yeux infrarouges… les moteurs… l'énergie »),
-  puis « et il lui faut un terrain : 256 cases, 288 murs ».
-- Sur l'écran du total : « **1 552 DH** pour le robot, **3 622 DH** pour le labyrinthe : **5 174 DH**. On y
+  puis « et il lui faut un terrain : 256 cases, 274 murs ».
+- Sur l'écran du total : « **1 552 DH** pour le robot, **3 609 DH** pour le labyrinthe : **5 161 DH**. On y
   reviendra. »
 
 ### Partie 1 : le défi (A, 3 min)
@@ -68,7 +68,7 @@ SFH4550, sauf si on les explique : notre robot utilise des LED IR et des phototr
 MPU-6050.
 
 **9. Budget** (nouvelle slide), contenu tiré de BUDGET.md :
-- deux gros chiffres, **robot 1 552 DH** et **labyrinthe 3 622 DH** ;
+- deux gros chiffres, **robot 1 552 DH** et **labyrinthe 3 609 DH** ;
 - les postes les plus chers : plateau MDF (1 360), découpe et montage (1 000) et peinture (550) pour le
   labyrinthe ; carte Nucleo (280), PCB (250), batterie et chargeur (220 chacun) pour le robot ;
 - **notre choix** : moteurs N20 achetés au Maroc (240 DH) plutôt que Pololu importés (≈ 1 130 DH avec la douane
@@ -87,8 +87,11 @@ MPU-6050.
 
 **14. Comparaison des algorithmes** : v13-21.
 
-**Démo de la simulation (2 min)** : sur le même labyrinthe que la présentation. Montrer le suivi de mur qui
-échoue, puis le floodfill qui explore et trouve le chemin, puis la course. Vidéo de secours importée comme slide.
+**Démo de la simulation (2 min)** : touche **S** sur la slide 15, le simulateur s'ouvre sur le labyrinthe de la
+présentation (Échap pour revenir). Touche 1 : la main gauche visite 202 cases et revient au départ. Touche 3 :
+le floodfill atteint le but après 123 cases, revient, puis fait son speed run (79 cases, 45 virages, 32,0 s ;
+score 35,8 s). Touche C : le tableau comparatif. Vitesse de lecture ×5 ou ×10 (touches + / −). Vidéo de secours
+importée comme slide.
 
 ### Conclusion (A, 1 min 30)
 
@@ -115,30 +118,20 @@ partie coûts de la v12c (remplacée par l'assemblage 3D et la slide 9).
 - Les cartes côte à côte apparaissent ensemble avec la révélation bloc par bloc ; les lignes empilées
   apparaissent une par une.
 
-## 4. Simulation : intégration dans Micromouse Studio
+## 4. Simulation : intégrée dans Micromouse Studio ✅
 
-Le camarade qui a fait la simulation ajoute un module `src/sim/` par Pull Request :
+Le moteur Python de l'équipe (`final-project/micromouse-app`, FastAPI + React) a été porté en TypeScript dans le
+Studio : plus de serveur à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe de la présentation.
 
-```ts
-// src/sim/index.ts
-import type { Maze } from '../core/maze.ts';
-
-export interface SimHandle {
-  start(): void;
-  pause(): void;
-  dispose(): void;
-}
-
-/** Affiche la simulation dans `container`, sur le labyrinthe de la présentation. */
-export function mountSimulation(container: HTMLElement, maze: Maze): SimHandle;
-```
-
-- `maze.walls[idx(x, y)]` est un masque de bits (bit 0 = Nord, 1 = Est, 2 = Sud, 3 = Ouest). Départ en (0, 0),
-  arrivée au carré central (7..8, 7..8). Utiliser `generateMaze(seed)` et `hasWall(m, cellule, direction)` de
-  `src/core/maze.ts`.
-- Le module ne doit dépendre ni de la 3D ni du reste de l'application. Ajouter ses tests dans `tests/` (par
-  exemple : le floodfill atteint le centre sur 50 seeds ; le suivi de mur échoue sur notre labyrinthe).
-- Ensuite, l'intégration côté application : un arrêt « Simulation » qui s'ouvre en plein écran.
+- Moteur : `src/core/grid.ts` (grille, formats .txt / .num de mms, règles) et `src/core/solvers.ts` (main gauche /
+  droite, floodfill, exploration complète ; BFS, Dijkstra, A* ; chrono et score APEC). Tests : `tests/sim.test.ts`.
+- Interface : `src/sim/` (`mountSimulation(container, maze)`), bouton **Simulateur** et touche **S**.
+- Corrections par rapport au prototype : le paramètre « runs » rejouait 5 fois la même exploration (maintenant :
+  exploration aller-retour puis speed run, comme en compétition) ; le temps max se mesurait sur l'animation
+  (maintenant : temps simulé du robot) ; le « score MMS /2000 » n'existe dans aucun règlement (remplacé par la règle
+  APEC du diaporama) ; ajout du suivi de mur, absent du prototype.
+- Reste dans l'outil Python : la **conversion d'une photo** de labyrinthe (OpenCV). Exporter le .txt, puis
+  « Importer… » dans le simulateur.
 
 ## 5. Planning
 
@@ -147,6 +140,6 @@ export function mountSimulation(container: HTMLElement, maze: Maze): SimHandle;
 | J+2 | Valider ce plan, fixer A, B et C | tous |
 | J+5 | Diaporama final à partir de la v13 (fusions, slides 9 et 16, corrections, texte agrandi) | chacun sa partie |
 | J+5 | Confirmer les prix marqués « estimation » (PCB, découpe, peinture) | B |
-| J+7 | Module de simulation en Pull Request ; vidéo de secours | C |
+| J+7 | Répéter la démo dans le simulateur ; enregistrer la vidéo de secours | C |
 | J+9 | Première répétition chronométrée dans l'application | tous |
 | Veille | Répétition générale sur le PC de la soutenance (projecteur, clicker, hors-ligne) | tous |

@@ -5,6 +5,8 @@ import {
   generateMaze, solvePath, dirBetween, turnCandidates, stopCapacity, selectStops, findMaze,
   STOP_SPACING, mulberry32,
 } from '../src/core/maze.ts';
+import { checkRules, postWalls } from '../src/core/grid.ts';
+import { wallFollowerReachesGoal } from '../src/core/solvers.ts';
 
 test('Mulberry32 est déterministe', () => {
   const a = mulberry32(123);
@@ -22,7 +24,7 @@ test('même seed = même labyrinthe ; seeds différentes = labyrinthes différen
 });
 
 for (const seed of [0, 1, 7, 42, 2026, 99999, 4294967295]) {
-  test(`labyrinthe parfait, cohérent et à entrée unique (seed ${seed})`, () => {
+  test(`labyrinthe de compétition, cohérent et à entrée unique (seed ${seed})`, () => {
     const m = generateMaze(seed);
     // murs symétriques et bord fermé
     for (let y = 0; y < SIZE; y++) {
@@ -55,10 +57,17 @@ for (const seed of [0, 1, 7, 42, 2026, 99999, 4294967295]) {
       }
     }
     assert.equal(doors, 1, 'la zone centrale doit avoir exactement une entrée');
-    // arbre : 253 nœuds (centre fusionné) → 252 passages + 4 passages internes au centre
+    // des boucles : plus de passages qu'un arbre (253 nœuds, centre fusionné → 252 + 4 internes)
     let open = 0;
     for (let c = 0; c < SIZE * SIZE; c++) for (let d = 0; d < 4; d++) if (!hasWall(m, c, d)) open++;
-    assert.equal(open / 2, 252 + 4);
+    assert.ok(open / 2 > 252 + 4, 'le labyrinthe doit avoir des boucles');
+    // règles IEEE : chaque poteau porte un mur (sauf celui du centre), départ et but conformes
+    const g = { name: '', size: SIZE, walls: m.walls };
+    for (const r of checkRules(g)) assert.ok(r.ok, `${r.rule} : ${r.detail}`);
+    for (let px = 1; px < SIZE; px++) for (let py = 1; py < SIZE; py++) if (px !== 8 || py !== 8) assert.ok(postWalls(g, px, py) > 0);
+    // le but est une « île » : les suiveurs de mur ne le trouvent pas
+    assert.equal(wallFollowerReachesGoal(g, 'left'), false, 'main gauche');
+    assert.equal(wallFollowerReachesGoal(g, 'right'), false, 'main droite');
     // connexité
     const seen = new Uint8Array(SIZE * SIZE);
     const q = [start];
