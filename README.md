@@ -179,8 +179,8 @@ max (`src/sim/teamPlayback.ts`) et le tableau de bord (`src/sim/teamUi.ts`) sont
 l'application de simulation réalisée par un membre de l'équipe (FastAPI + OpenCV + React). Le port donne
 exactement les mêmes résultats que l'original : `tests/analyze.test.ts` compare 132 analyses (22 labyrinthes,
 3 pénalités, 2 modes) à celles du moteur Python, et la conversion d'images donne les mêmes grilles sur ses
-9 images d'exemple, y compris décodées par le navigateur. La course chronométrée (`src/core/solvers.ts`) est une extension écrite pour le Studio.
-Nom de l'auteur : `src/sim/credits.ts`.
+9 images d'exemple, y compris décodées par le navigateur. La course chronométrée (`src/core/solvers.ts`) est
+une extension écrite pour le Studio. Nom de l'auteur : `src/sim/credits.ts`.
 
 ## Conseils pour la salle
 
