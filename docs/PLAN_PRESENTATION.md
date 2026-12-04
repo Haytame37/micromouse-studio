@@ -1,7 +1,18 @@
 # Plan de la présentation : projet Micromouse (15 min, 3 personnes)
 
-Version unifiée : elle réunit le diaporama v13 (avec des slides reprises de la v12c), le budget en DH
-([BUDGET.md](BUDGET.md)) et Micromouse Studio (assemblage 3D, parcours du labyrinthe, simulation).
+Version actuelle (4 décembre 2026) : deux diaporamas qui se suivent, plus Micromouse Studio (assemblage 3D,
+parcours du labyrinthe, simulation).
+
+- **Partie 1 : la v21 de l'équipe** (`micromouse-presentation-v21-89848ac3.pptx`, 15 slides), **utilisée telle
+  quelle**, sans rien modifier : définition, règles, phases, compétitions, records, dimensions, algorithmes,
+  Flood Fill, plus court vs plus rapide, « Vers notre solution ». Sa slide 14 annonce la suite : « Des questions
+  avant de passer à notre solution ? ».
+- **Partie 2 : « Notre solution »** (`Presentation_finale/Micromouse_partie2_notre_solution.pptx`, 10 slides,
+  générée par `build_partie2.js`), dans le style de la v21 et dans l'ordre des 4 points de sa slide 13 :
+  architecture et capteurs (10, 10+), contrôle et asservissement (11), navigation orientée vitesse avec la
+  démonstration (12, 12+), budget (13), bilan (14), merci, sources. Budget en DH : [BUDGET.md](BUDGET.md).
+- L'ancien diaporama sombre (`Micromouse_presentation_finale.pptx`, plan v13 ci-dessous) est conservé ; la
+  partie 2 reprend le contenu de ses slides 6 à 9 et 15 à 18, la v21 couvre les autres.
 
 **Fil rouge** : *un robot autonome, un labyrinthe inconnu, le chrono.* On commence par **construire** le robot et
 le labyrinthe sous les yeux du public, avec leur coût. Ensuite le robot entre dans le labyrinthe, et chaque arrêt
@@ -9,22 +20,23 @@ répond à une question : quelles sont les règles ? comment le robot perçoit-i
 
 ## 1. Déroulé (15 min)
 
-| Temps | Séquence | Qui | Support |
-|---|---|---|---|
-| 0:00 | Slide de garde | A | slide 0 |
-| 0:20 | **Assemblage en direct** : robot puis labyrinthe, prix et total | B | séquence 3D de l'application |
-| 1:50 | Mise sous tension, le robot entre dans le labyrinthe | A | transition de l'application |
-| 2:00 | **Partie 1 : le défi** (règles, compétitions, notation) | A | slides 1 à 5 |
-| 5:00 | **Partie 2 : le robot** (architecture, capteurs, glissement, budget) | B | slides 6 à 9 |
-| 8:00 | **Partie 3 : le cerveau** (graphe, algorithmes) | C | slides 10 à 14 |
-| 11:30 | **Démo de la simulation** | C | simulateur du Studio (touche S, slide 15) |
-| 13:30 | **Conclusion** (les meilleurs, bilan, suite) | A | slides 15 et 16 |
-| 15:00 | Merci, questions | tous | slide de clôture (centre du labyrinthe) |
+| Temps | Séquence | Support |
+|---|---|---|
+| 0:00 | Slide de garde | v21-1 |
+| 0:20 | **Assemblage en direct** : robot puis labyrinthe, prix et total | séquence 3D de l'application |
+| 1:50 | **Partie 1 : de la théorie à notre solution** (règles, compétitions, algorithmes) | v21-2 à v21-14 |
+| 7:50 | **Partie 2 : notre solution** (architecture, capteurs, contrôle) | partie 2, slides 1 à 4 |
+| 10:00 | **Démo de la simulation** (touche S, puis M pour le moteur IEEE de l'équipe) | partie 2, slide 5 + simulateur |
+| 12:00 | Résultats de la simulation, budget, bilan | partie 2, slides 6 à 8 |
+| 14:00 | Merci, questions | partie 2, slide 9 (centre du labyrinthe) |
+
+Les sources de chaque partie (v21-15, partie 2 slide 10) restent en fin de fichier, à montrer si on les demande.
+Le déroulé ci-dessous (plan v13) reste valable pour le contenu de l'oral.
 
 A, B et C restent à attribuer. C devrait être le camarade qui a fait la simulation. B, celui qui a relevé les prix,
 répond aux questions sur le budget.
 
-## 2. Slide par slide
+## 2. Slide par slide (plan v13, historique)
 
 « v13-n » et « v12c-n » renvoient aux slides des essais existants. Pour chaque slide : le message à retenir, puis
 la source et ce qu'il faut changer.
@@ -110,9 +122,11 @@ partie coûts de la v12c (remplacée par l'assemblage 3D et la slide 9).
 
 ## 3. Règles de forme (pour les 3 parties)
 
-- Garder le thème de la v13 (fond sombre, une couleur par partie) : il s'accorde avec l'application.
-- **Taille du texte : au moins 24 pt** pour le texte des cartes, 36 pt pour les titres. Dans la v13, le texte
-  des cartes est trop petit pour être lu du fond de la salle.
+- **Style de la v21** pour les deux parties : fond crème, bandeau sarcelle à gauche avec le numéro de partie,
+  titre souligné de jaune, sous-titre en italique, Arial. **« Ping-pong » clair / sombre** dans la partie 2 :
+  ouverture, démonstration et remerciements en sombre, le reste en clair.
+- Taille du texte : celle de la v21 (titres 24 pt, texte 13,5 à 16,5 pt), pour que les deux parties se
+  ressemblent. Vérifier la lisibilité du fond de la salle à la répétition.
 - Une idée par slide. Les sources en bas, en petit : c'est le point fort de nos essais, à garder.
 - Export en **PDF 16:9** (une page par slide), puis import dans Micromouse Studio (Bibliothèque → Importer).
 - Les cartes côte à côte apparaissent ensemble avec la révélation bloc par bloc ; les lignes empilées
@@ -132,7 +146,7 @@ ni de Docker à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe 
 - **Son interface** : les 3 étapes (Import & Validation IEEE, Labyrinthe 3D Interactif, Dashboard & KPIs), la zone
   d'import par glisser-déposer, l'image de contrôle des murs, Runs (1–5) et Temps max (s) avec enchaînement sur le
   Fast Run, les jauges, la carte « Plus court vs Plus rapide », les barres par algorithme, ses couleurs (Open Colors)
-  et ses exports (.num, .txt, CSV « 2 modes inclus »). Seul le thème suit celui du Studio.
+  et ses exports (.num, .txt, CSV « 2 modes inclus »), et son thème clair, par défaut (bouton Sombre / Clair).
 - **Ajouts du Studio**, à côté de son moteur (touche M) : une « course chronométrée » avec suivi de mur (main gauche /
   droite), floodfill avec numéros au sol, exploration complète, temps simulés de notre robot et score APEC, plus le
   générateur de labyrinthes de compétition. Les deux scores se complètent : le Score MMS reprend la logique du
@@ -149,7 +163,7 @@ ni de Docker à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe 
 | Quand | Quoi | Qui |
 |---|---|---|
 | J+2 | Valider ce plan, fixer A, B et C | tous |
-| J+5 | Diaporama final à partir de la v13 (fusions, slides 9 et 16, corrections, texte agrandi) | chacun sa partie |
+| J+5 | Relire la partie 2 « Notre solution » (`build_partie2.js`) ; la v21 reste telle quelle | chacun sa partie |
 | J+5 | Confirmer les prix marqués « estimation » (PCB, découpe, peinture) | B |
 | J+7 | Répéter la démo dans le simulateur ; enregistrer la vidéo de secours | C |
 | J+9 | Première répétition chronométrée dans l'application | tous |
