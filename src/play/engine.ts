@@ -1279,7 +1279,7 @@ export class Player {
     let handle: { dispose(): void } | null = null;
     try {
       const { mountSimulation } = await import('../sim/index.ts');
-      handle = mountSimulation(layer, maze, { onClose: close, closeLabel: 'Retour à la présentation' });
+      handle = mountSimulation(layer, maze, { onClose: close, closeLabel: 'Retour à la présentation', initialStep: 2, initialMode: 'race' });
       this.sim = { dispose: close };
     } catch (e) {
       close();

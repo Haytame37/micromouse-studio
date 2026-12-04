@@ -1,9 +1,14 @@
-// Simulateur Micromouse intégré au Studio : exploration à l'aveugle, speed run, chrono et score,
-// comparaison des algorithmes. Utilisable seul (#/sim) ou pendant la présentation (touche S).
+// Simulateur Micromouse intégré au Studio. Utilisable seul (#/sim) ou pendant la présentation (touche S).
+//
+// Deux moteurs, dans le pipeline en 3 étapes de l'application de simulation de l'équipe (voir credits.ts) :
+// - « Moteur IEEE · Score MMS » : port fidèle de son moteur (4 algorithmes, exploration ON/OFF, Runs, Temps max,
+//   Score MMS /2000), de sa conversion d'images, de sa validation IEEE et de son tableau de bord ;
+// - « Course chronométrée · APEC » : extension du Studio (suivi de mur, exploration complète, temps simulés
+//   avec un modèle du robot, score APEC).
 
 import './sim.css';
 import type { Maze } from '../core/maze.ts';
-import { checkRules, parseMazeFile, toNum, toTxt, type Grid } from '../core/grid.ts';
+import { checkRules, toNum, toTxt, type Grid } from '../core/grid.ts';
 import {
   DEFAULT_MODEL, EXPLORERS, PLANNERS, knownOpen, optimalRun, planPath, quarterTurns, simulate, speedRunFrames, trueOpen,
   type ExplorerId, type Frame, type PlannerId, type RobotModel, type Simulation,
@@ -11,6 +16,17 @@ import {
 import { goalCells } from '../core/grid.ts';
 import { SAMPLES } from './samples.ts';
 import { SimView, headingOf, type CamMode } from './view3d.ts';
+import { download, el } from './dom.ts';
+import { simCredit } from './credits.ts';
+import { TEAM_ALGOS, type Benchmark } from '../core/analyze.ts';
+import {
+  ALGO_COLORS, EXPLORE_COLOR, analyze, explorationPill, importFile, renderDashboard, renderImportStep, turnCostSelect,
+  type TeamAnalysis,
+} from './teamUi.ts';
+import {
+  TEAM_DEFAULTS, badgeText, buildTimeline, clampMaxSec, clampRuns, initialPlayback, intervalMs, tick,
+  type TeamFrame, type TeamPlayback,
+} from './teamPlayback.ts';
 
 export interface SimHandle {
   start(): void;
@@ -22,37 +38,28 @@ export interface SimOptions {
   /** Bouton « fermer » (et Échap) : retour à la présentation ou à la configuration. */
   onClose?: () => void;
   closeLabel?: string;
+  /** étape affichée à l'ouverture : 1 import et IEEE (défaut), 2 labyrinthe 3D, 3 tableau de bord */
+  initialStep?: Step;
+  /** moteur affiché à l'étape 2 (défaut : moteur IEEE de l'équipe) */
+  initialMode?: Mode;
 }
 
-type Attrs = Record<string, string>;
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = {}, ...kids: Array<Node | string>): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (k === 'class') e.className = v;
-    else if (k === 'html') e.innerHTML = v;
-    else e.setAttribute(k, v);
-  }
-  e.append(...kids);
-  return e;
-}
+type Step = 1 | 2 | 3;
+type Mode = 'team' | 'race';
+const TEAM_ORDER: Benchmark['id'][] = ['bfs', 'dijkstra', 'astar', 'flood_fill'];
 
 const fmt = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—');
 const SPEEDS = [1, 2, 5, 10, 20];
 const GAP = 1.2;
 const ORDER: ExplorerId[] = ['left', 'right', 'flood', 'full'];
 
-function download(name: string, text: string, type = 'text/plain'): void {
-  const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
-  const a = el('a', { href: url, download: name });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOptions = {}): SimHandle {
   const presentation: Grid = { name: `Labyrinthe de la présentation (seed ${maze.seed})`, size: 16, walls: maze.walls };
+  const presentationBase = `micromouse-studio-seed-${maze.seed}`;
   let grid = presentation;
+  let step: Step = opts.initialStep ?? 1;
+  let mode: Mode = opts.initialMode ?? 'team';
+  // --- course chronométrée (APEC)
   let explorer: ExplorerId = 'flood';
   let planner: PlannerId = 'astar';
   let model: RobotModel = { ...DEFAULT_MODEL };
@@ -65,17 +72,31 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   let speedIdx = 2;
   let lastIndex = -1;
   let celebrateT = 0;
+  // --- moteur IEEE de l'équipe
+  let analysis: TeamAnalysis = analyze(grid, presentationBase, model.turnCost);
+  let teamExploration = true;
+  let teamAlgo: Benchmark['id'] = 'astar';
+  let numRuns: number = TEAM_DEFAULTS.numRuns;
+  let maxExploreSec: number = TEAM_DEFAULTS.maxExploreSec;
+  let teamSpeed: number = TEAM_DEFAULTS.speed;
+  let timeline: TeamFrame[] = [];
+  let pb: TeamPlayback = initialPlayback();
+  let tickAcc = 0;
+  let teamFrom = 0;
+  let teamDrawn = -1;
+  const imp = { file: null as File | null, size: 0, loading: false, error: '' };
+  // ---
   let raf = 0;
   let lastNow = 0;
-  let imported: Grid | null = null;
+  let imported: { grid: Grid; base: string } | null = null;
 
   // ---------------------------------------------------------------------------
   // Interface
   // ---------------------------------------------------------------------------
   const root = el('div', { class: 'sim' });
   const mazeSel = el('select', { title: 'Labyrinthe' });
-  const fileIn = el('input', { type: 'file', accept: '.txt,.num', class: 'hidden' });
-  const importBtn = el('button', { title: 'Importer un labyrinthe .txt ou .num (format du simulateur mms)' }, 'Importer…');
+  const fileIn = el('input', { type: 'file', accept: '.txt,.num,.png,.jpg,.jpeg,.bmp', class: 'hidden' });
+  const importBtn = el('button', { title: 'Importer un labyrinthe : fichier .txt / .num (simulateur mms) ou photo .png / .jpg' }, 'Importer…');
   const exportBtn = el('button', { title: 'Exporter ce labyrinthe (.txt et .num) pour le simulateur mms' }, 'Exporter');
   const closeBtn = el('button', { class: 'primary', title: 'Échap' }, opts.closeLabel ?? 'Fermer', ' ', el('kbd', {}, 'Échap'));
   const top = el('header', { class: 'sim-top' },
@@ -83,31 +104,72 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     mazeSel, importBtn, fileIn, exportBtn, el('span', { class: 'spacer' }), closeBtn);
   if (!opts.onClose) closeBtn.classList.add('hidden');
 
+  // étapes (pipeline de l'équipe)
+  const stepBtns = ([
+    [1, 'Import & Validation IEEE'],
+    [2, 'Labyrinthe 3D Interactif'],
+    [3, 'Dashboard & KPIs Modernes'],
+  ] as const).map(([n, label]) => {
+    const b = el('button', { class: 'tm-step' }, el('span', { class: 'tm-step-num' }, String(n)), label);
+    b.onclick = () => setStep(n);
+    return b;
+  });
+  const steps = el('nav', { class: 'tm-stepper' }, ...stepBtns);
+  const importPage = el('div', { class: 'tm-page' });
+  const dashPage = el('div', { class: 'tm-page' });
+
   const stage = el('div', { class: 'sim-stage' });
   const chrono = el('div', { class: 'sim-chrono' });
   const phaseChip = el('div', { class: 'sim-phase' });
   const banner = el('div', { class: 'sim-banner hidden' });
-  const legend = el('div', { class: 'sim-legend' },
-    el('span', {}, el('i', { style: 'background:#ffb340' }), 'exploration'),
-    el('span', {}, el('i', { style: 'background:#4aa8ff' }), 'retour'),
-    el('span', {}, el('i', { style: 'background:#79dd6f' }), 'speed run'),
-    el('span', {}, el('i', { style: 'background:#35d3c0' }), 'mur découvert'));
-  const playBtn = el('button', { class: 'primary sim-play', title: 'Espace' }, '▶');
+  const legend = el('div', { class: 'sim-legend' });
+  const playBtn = el('button', { class: 'primary sim-play', title: 'Lecture / pause (Espace)' }, '▶');
   const restartBtn = el('button', { title: 'Recommencer (Début)' }, '↺');
   const stepBack = el('button', { title: 'Étape précédente (←)' }, '⏮');
   const stepFwd = el('button', { title: 'Étape suivante (→)' }, '⏭');
   const endBtn = el('button', { title: 'Aller à la fin (Fin)' }, '⏩');
   const speedBtn = el('button', { title: 'Vitesse de lecture (+ / −)', class: 'sim-speed' });
   const scrub = el('input', { type: 'range', min: '0', max: '1000', value: '0', class: 'sim-scrub' });
+  const teamSpeedIn = el('input', { type: 'range', min: '1', max: '10', value: String(teamSpeed) });
+  const teamSpeedLbl = el('label', { class: 'tm-speed', title: 'Vitesse de l\'animation (+ / −)' }, '', teamSpeedIn);
   const camBtns: Record<CamMode, HTMLButtonElement> = {
     overview: el('button', { title: 'Vue d\'ensemble (V)' }, 'Ensemble'),
     top: el('button', { title: 'Vue du dessus (V)' }, 'Dessus'),
     follow: el('button', { title: 'Suivre le robot (V)' }, 'Suivre'),
   };
-  const transport = el('div', { class: 'sim-transport' }, restartBtn, stepBack, playBtn, stepFwd, endBtn, speedBtn, scrub,
+  const transport = el('div', { class: 'sim-transport' }, restartBtn, stepBack, playBtn, stepFwd, endBtn, speedBtn, scrub, teamSpeedLbl,
     el('div', { class: 'seg' }, camBtns.overview, camBtns.top, camBtns.follow));
   stage.append(el('div', { class: 'sim-hud' }, chrono, phaseChip), legend, banner, transport);
 
+  // choix du moteur
+  const modeBtns: Record<Mode, HTMLButtonElement> = {
+    team: el('button', { title: 'Moteur IEEE de l\'équipe : 4 algorithmes, Score MMS /2000 (M)' }, 'Moteur IEEE · Score MMS'),
+    race: el('button', { title: 'Course chronométrée : temps simulés du robot, score APEC (M)' }, 'Course chronométrée · APEC'),
+  };
+  modeBtns.team.onclick = () => setMode('team');
+  modeBtns.race.onclick = () => setMode('race');
+
+  // panneau : moteur IEEE de l'équipe
+  const teamAlgoBtns = {} as Record<Benchmark['id'], HTMLButtonElement>;
+  const teamList = el('div', { class: 'sim-choices' });
+  TEAM_ORDER.forEach((id, i) => {
+    const a = TEAM_ALGOS.find((x) => x.id === id) as (typeof TEAM_ALGOS)[number];
+    const b = el('button', { title: `${a.role} (${i + 1})`, style: `--algo:${ALGO_COLORS[id]}`, class: 'tm-algo-btn' }, el('b', {}, a.label), el('small', {}, a.role));
+    b.onclick = () => setTeamAlgo(id);
+    teamAlgoBtns[id] = b;
+    teamList.append(b);
+  });
+  const teamConds = el('div', { class: 'tm-conds' });
+  const teamStats = el('div', { class: 'sim-stats' });
+  const toDash = el('button', { class: 'sim-compare-btn tm-teal' }, 'Ouvrir le Dashboard KPIs → ', el('kbd', {}, 'C'));
+  toDash.onclick = () => setStep(3);
+  const teamSide = el('div', { class: 'tm-side' },
+    el('section', {}, el('h4', {}, '1 · Algorithme (moteur IEEE)'), teamList),
+    el('section', {}, el('h4', {}, '2 · Conditions de course'), teamConds),
+    el('section', {}, el('h4', {}, 'Résultats'), teamStats, toDash),
+    el('p', { class: 'tm-credit' }, simCredit()));
+
+  // panneau : course chronométrée
   const exBtns = {} as Record<ExplorerId, HTMLButtonElement>;
   const exList = el('div', { class: 'sim-choices' });
   ORDER.forEach((id, i) => {
@@ -126,16 +188,22 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   });
   const stats = el('div', { class: 'sim-stats' });
   const compareBtn = el('button', { class: 'sim-compare-btn', title: 'C' }, 'Comparer les algorithmes ', el('kbd', {}, 'C'));
-  const rules = el('div', { class: 'sim-rules' });
+  const turnNote = el('b');
   const modelBox = el('div', { class: 'sim-model' });
-  const side = el('aside', { class: 'sim-side' },
+  const raceSide = el('div', { class: 'tm-side' },
     el('section', {}, el('h4', {}, '1 · Exploration (à l\'aveugle)'), exList),
-    el('section', {}, el('h4', {}, '2 · Speed run (carte apprise)'), plList, el('p', { class: 'dim sim-note' }, 'Dijkstra et A* comptent un virage comme ', el('b', {}, String(model.turnCost)), ' cases : le plus rapide n\'est pas toujours le plus court.')),
+    el('section', {}, el('h4', {}, '2 · Speed run (carte apprise)'), plList, el('p', { class: 'dim sim-note' }, 'Dijkstra et A* comptent un virage comme ', turnNote, ' cases : le plus rapide n\'est pas toujours le plus court.')),
     el('section', {}, el('h4', {}, 'Résultats'), stats, compareBtn),
-    el('details', {}, el('summary', {}, 'Règles du labyrinthe'), rules),
     el('details', {}, el('summary', {}, 'Hypothèses du robot'), modelBox));
+
+  const rules = el('div', { class: 'sim-rules' });
+  const side = el('aside', { class: 'sim-side' },
+    el('div', { class: 'seg seg-wide tm-modes' }, modeBtns.team, modeBtns.race),
+    teamSide, raceSide,
+    el('details', {}, el('summary', {}, 'Règles du labyrinthe'), rules));
   const compare = el('div', { class: 'sim-modal hidden' });
-  root.append(top, el('div', { class: 'sim-body' }, stage, side), compare);
+  const body = el('div', { class: 'sim-body' }, stage, side);
+  root.append(top, steps, importPage, body, dashPage, compare);
   container.append(root);
 
   const view = new SimView(stage);
@@ -150,42 +218,301 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     const og = el('optgroup', { label: 'Vraies compétitions' });
     for (const s of SAMPLES) og.append(el('option', { value: `s:${s.id}` }, s.label));
     mazeSel.append(og);
-    if (imported) mazeSel.append(el('option', { value: 'imp' }, `Importé : ${imported.name}`));
+    if (imported) mazeSel.append(el('option', { value: 'imp' }, `Importé : ${imported.grid.name}`));
   }
   fillSources();
   mazeSel.onchange = () => {
     const v = mazeSel.value;
-    if (v === 'pres') setGrid(presentation);
-    else if (v === 'imp' && imported) setGrid(imported);
+    imp.file = null;
+    imp.error = '';
+    if (v === 'pres') setGrid(presentation, presentationBase);
+    else if (v === 'imp' && imported) setGrid(imported.grid, imported.base, analysis.debug, analysis.method);
     else {
       const s = SAMPLES.find((x) => `s:${x.id}` === v);
-      if (s) setGrid(s.load());
+      if (s) setGrid(s.load(), s.id);
     }
   };
-  importBtn.onclick = () => fileIn.click();
-  fileIn.onchange = async () => {
-    const f = fileIn.files?.[0];
-    fileIn.value = '';
-    if (!f) return;
+
+  /** Import (zone de l'étape 1 ou bouton « Importer… ») : .num / .txt lus directement, photo convertie. */
+  async function runImport(file: File): Promise<void> {
+    imp.file = file;
+    imp.loading = true;
+    imp.error = '';
+    renderPage();
     try {
-      const g = parseMazeFile(f.name, await f.text());
-      if (g.size > 32) throw new Error(`grille ${g.size} × ${g.size} : 32 × 32 au maximum.`);
-      imported = g;
+      const r = await importFile(file, imp.size);
+      imported = { grid: r.grid, base: r.name };
       fillSources();
       mazeSel.value = 'imp';
-      setGrid(g);
+      setGrid(r.grid, r.name, r.debug, r.method);
+      if (r.debug && step !== 1) setStep(1);
     } catch (e) {
-      showBanner(`Import impossible : ${(e as Error).message}`, 'error');
+      imp.error = (e as Error).message;
+      if (step === 2) showBanner(`Import impossible : ${imp.error}`, 'error');
+    } finally {
+      imp.loading = false;
+      renderPage();
     }
+  }
+  importBtn.onclick = () => fileIn.click();
+  fileIn.onchange = () => {
+    const f = fileIn.files?.[0];
+    fileIn.value = '';
+    if (f) void runImport(f);
   };
   exportBtn.onclick = () => {
-    const base = grid === presentation ? `micromouse-studio-seed-${maze.seed}` : grid.name.replace(/[^\w-]+/g, '_');
+    const base = grid === presentation ? presentationBase : analysis.name.replace(/[^\w-]+/g, '_');
     download(`${base}.txt`, toTxt(grid));
     download(`${base}.num`, toNum(grid));
   };
 
   // ---------------------------------------------------------------------------
-  // Simulation et lecture
+  // Étapes et moteurs
+  // ---------------------------------------------------------------------------
+  function setStep(n: Step): void {
+    step = n;
+    if (n !== 2) {
+      playing = false;
+      pb = { ...pb, playing: false };
+    }
+    stepBtns.forEach((b, i) => b.classList.toggle('active', i + 1 === n));
+    importPage.classList.toggle('hidden', n !== 1);
+    body.classList.toggle('hidden', n !== 2);
+    dashPage.classList.toggle('hidden', n !== 3);
+    if (n !== 2) compare.classList.add('hidden');
+    renderPage();
+  }
+
+  function renderPage(): void {
+    if (step === 1) {
+      renderImportStep(importPage, { analysis, file: imp.file, size: imp.size, loading: imp.loading, error: imp.error }, {
+        pickFile: (f) => {
+          imp.file = f;
+          imp.error = '';
+          renderPage();
+        },
+        setSize: (n) => {
+          imp.size = n;
+        },
+        setTurnCost,
+        analyze: () => {
+          if (imp.file) void runImport(imp.file);
+          else {
+            analysis = analyze(grid, analysis.name, model.turnCost, analysis.debug, analysis.method);
+            rebuildTeam();
+            renderPage();
+          }
+        },
+        goto3d: () => {
+          setMode('team');
+          setStep(2);
+        },
+      });
+    } else if (step === 3) {
+      renderDashboard(dashPage, analysis, teamExploration, toggleExploration);
+    }
+  }
+
+  function setMode(m: Mode): void {
+    mode = m;
+    modeBtns.team.classList.toggle('active', m === 'team');
+    modeBtns.race.classList.toggle('active', m === 'race');
+    teamSide.classList.toggle('hidden', m !== 'team');
+    raceSide.classList.toggle('hidden', m !== 'race');
+    for (const b of [stepBack, endBtn, speedBtn, scrub]) b.classList.toggle('hidden', m === 'team');
+    teamSpeedLbl.classList.toggle('hidden', m !== 'team');
+    playing = false;
+    pb = { ...pb, playing: false };
+    compare.classList.add('hidden');
+    banner.classList.add('hidden');
+    renderLegend();
+    lastIndex = -1;
+    teamDrawn = -1;
+    update(0);
+  }
+
+  function renderLegend(): void {
+    legend.textContent = '';
+    const item = (color: string, text: string) => el('span', {}, el('i', { style: `background:${color}` }), text);
+    if (mode === 'team') legend.append(item(EXPLORE_COLOR, 'exploration'), item(ALGO_COLORS[teamAlgo], 'Fast Run'), item('rgba(252,196,25,.45)', 'cases explorées'));
+    else legend.append(item('#ffb340', 'exploration'), item('#4aa8ff', 'retour'), item('#79dd6f', 'speed run'), item('#35d3c0', 'mur découvert'));
+  }
+
+  function setGrid(g: Grid, base: string, debug: HTMLCanvasElement | null = null, method?: TeamAnalysis['method']): void {
+    grid = g;
+    view.setGrid(g);
+    analysis = analyze(g, base, model.turnCost, debug, method);
+    rebuild();
+    rebuildTeam();
+    renderRules();
+    renderPage();
+  }
+
+  function setTurnCost(v: number): void {
+    if (!Number.isFinite(v) || v <= 0) return;
+    model = { ...model, turnCost: v };
+    analysis = analyze(grid, analysis.name, v, analysis.debug, analysis.method);
+    renderModel();
+    rebuild();
+    rebuildTeam();
+    renderPage();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Moteur IEEE de l'équipe : lecture (Runs, Temps max, Fast Run)
+  // ---------------------------------------------------------------------------
+  const teamView = () => (teamExploration ? analysis.withExp : analysis.withoutExp);
+  const teamBench = () => teamView().benchmarks.find((b) => b.id === teamAlgo) ?? teamView().benchmarks[0];
+  const cellOf = (pt: readonly number[]) => pt[1] * grid.size + pt[0];
+
+  function rebuildTeam(): void {
+    timeline = buildTimeline(teamBench(), grid.size, numRuns);
+    pb = initialPlayback();
+    tickAcc = 0;
+    teamFrom = 0;
+    teamDrawn = -1;
+    if (mode === 'team') banner.classList.add('hidden');
+    renderTeamSide();
+    renderLegend();
+    if (mode === 'team') update(0);
+  }
+
+  function setTeamAlgo(id: Benchmark['id']): void {
+    teamAlgo = id;
+    rebuildTeam();
+  }
+
+  function toggleExploration(): void {
+    teamExploration = !teamExploration;
+    rebuildTeam();
+    renderPage();
+  }
+
+  function renderTeamSide(): void {
+    for (const id of TEAM_ORDER) teamAlgoBtns[id].classList.toggle('active', id === teamAlgo);
+    teamConds.textContent = '';
+    const pill = explorationPill(teamExploration, false, toggleExploration);
+    teamConds.append(el('div', { class: 'tm-inline' }, pill));
+    if (teamExploration) {
+      const runs = el('input', { type: 'number', min: '1', max: '5', value: String(numRuns) });
+      runs.onchange = () => {
+        numRuns = clampRuns(Number(runs.value));
+        runs.value = String(numRuns);
+        rebuildTeam();
+      };
+      const maxIn = el('input', { type: 'number', min: '3', max: '600', value: String(maxExploreSec) });
+      maxIn.onchange = () => {
+        maxExploreSec = clampMaxSec(Number(maxIn.value));
+        maxIn.value = String(maxExploreSec);
+        update(0);
+      };
+      teamConds.append(
+        el('label', { class: 'row' }, el('span', {}, 'Runs (1–5)'), runs),
+        el('label', { class: 'row' }, el('span', {}, 'Temps max (s)'), maxIn));
+    }
+    teamConds.append(el('label', { class: 'row' }, el('span', {}, 'Pénalité virage 90°'), turnCostSelect(model.turnCost, setTurnCost)));
+    const b = teamBench();
+    const row = (k: string, v: string, cls = '') => el('div', { class: `row ${cls}` }, el('span', {}, k), el('b', {}, v));
+    teamStats.textContent = '';
+    teamStats.append(
+      row('But atteint', b.reached_goal ? 'oui' : 'non', b.reached_goal ? 'ok' : 'bad'),
+      row('Pas totaux', String(b.total_steps)),
+      row('Pas d\'exploration', String(b.search_steps)),
+      row('Best Run', `${b.speed_steps} pas · ${b.turns_90} virages 90°`),
+      row('Cases explorées', b.mode === 'IEEE (Exploration)' ? `${b.cells_explored} / ${grid.size * grid.size}` : '—'),
+      row('Coût pondéré', String(b.weighted_cost)),
+      row('Score MMS', `${b.mms_score} / 2000`, 'score'));
+    teamStats.append(el('p', { class: 'dim sim-note' }, `${b.label} — ${b.role}. Score MMS = 2000 − (coût du Best Run + 0,1 × pas d'exploration).`));
+    teamSpeedLbl.firstChild!.textContent = `Vitesse (${teamSpeed}×) `;
+  }
+
+  /** Cap affiché pour l'image i : sens du dernier déplacement dans la même phase, nord sinon (Maze3D.jsx). */
+  function teamHeading(i: number): number {
+    for (let k = i; k > 0; k--) {
+      const a = timeline[k - 1];
+      const b = timeline[k];
+      if (a.phase !== b.phase) return headingOf(0);
+      const dx = b.pt[0] - a.pt[0];
+      const dy = b.pt[1] - a.pt[1];
+      if (dx || dy) return headingOf(dy === 1 ? 0 : dx === 1 ? 1 : dy === -1 ? 2 : 3);
+    }
+    return headingOf(0);
+  }
+
+  function updateTeam(dt: number): void {
+    if (!timeline.length) {
+      chrono.innerHTML = '<small>moteur IEEE</small>—';
+      phaseChip.textContent = 'Aucun chemin vers le but';
+      phaseChip.dataset.phase = 'error';
+      return;
+    }
+    const iv = intervalMs(teamSpeed);
+    if (pb.playing) {
+      tickAcc += dt * 1000;
+      while (pb.playing && tickAcc >= iv) {
+        tickAcc -= iv;
+        teamFrom = pb.stepIdx;
+        pb = tick(pb, timeline, teamSpeed, maxExploreSec);
+      }
+    }
+    const i = Math.min(pb.stepIdx, timeline.length - 1);
+    const cur = timeline[i];
+    const [bx, bz] = view.cellPos(cellOf(cur.pt));
+    let x = bx;
+    let z = bz;
+    let h = teamHeading(i);
+    const prev = timeline[teamFrom];
+    const adjacent = prev && Math.abs(prev.pt[0] - cur.pt[0]) + Math.abs(prev.pt[1] - cur.pt[1]) === 1;
+    if (pb.playing && teamFrom !== i && adjacent) {
+      const f = Math.min(1, tickAcc / iv);
+      const [ax, az] = view.cellPos(cellOf(prev.pt));
+      const ha = teamHeading(teamFrom);
+      let dh = h - ha;
+      while (dh > Math.PI) dh -= 2 * Math.PI;
+      while (dh < -Math.PI) dh += 2 * Math.PI;
+      const turnF = Math.abs(dh) > 1e-6 ? 0.35 : 0;
+      if (f < turnF) {
+        x = ax;
+        z = az;
+        h = ha + dh * (f / turnF);
+      } else {
+        const g = turnF ? (f - turnF) / (1 - turnF) : f;
+        x = ax + (bx - ax) * g;
+        z = az + (bz - az) * g;
+      }
+    }
+    const done = !pb.playing && i >= timeline.length - 1 && cur.phase === 'speed';
+    view.setRobot(x, z, h, dt, pb.playing ? (cur.phase === 'speed' ? 'speed' : 'search') : 'idle', 0);
+    if (done) celebrateT += dt;
+    if (i !== teamDrawn) {
+      teamDrawn = i;
+      const explored = new Set<number>();
+      const expCells: number[] = [];
+      const spdCells: number[] = [];
+      for (let k = 0; k <= i; k++) {
+        const c = cellOf(timeline[k].pt);
+        if (timeline[k].phase === 'exploration') {
+          explored.add(c);
+          expCells.push(c);
+        } else spdCells.push(c);
+      }
+      view.drawTeam(explored, expCells, spdCells, ALGO_COLORS[teamAlgo]);
+    }
+    const badge = badgeText(timeline, pb, maxExploreSec);
+    if (cur.phase === 'exploration' && !pb.timedOutNoGoal) chrono.innerHTML = `<small>Exploration · run ${cur.runNum}/${cur.totalRuns}</small>${pb.exploreElapsedSec.toFixed(1).replace('.', ',')} s`;
+    else if (pb.timedOutNoGoal) chrono.innerHTML = `<small>Temps max atteint</small>${maxExploreSec} s`;
+    else chrono.innerHTML = `<small>Fast Run · ${teamBench().label}</small>${cur.phaseIdx}/${cur.phaseTotal} pas`;
+    phaseChip.textContent = badge?.text ?? '';
+    phaseChip.dataset.phase = badge?.kind === 'red' ? 'error' : badge?.kind === 'teal' ? 'speed' : 'search';
+    if (done && banner.classList.contains('hidden')) {
+      const b = teamBench();
+      showBanner(`${b.label} : Fast Run de ${b.speed_steps} pas et ${b.turns_90} virages · Score MMS ${b.mms_score}/2000`, 'ok');
+    }
+    playBtn.textContent = pb.playing ? '⏸' : '▶';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Course chronométrée : simulation et lecture
   // ---------------------------------------------------------------------------
   function rebuild(): void {
     sim = simulate(grid, explorer, planner, model);
@@ -200,17 +527,11 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     T = 0;
     lastIndex = -1;
     celebrateT = 0;
-    banner.classList.add('hidden');
+    if (mode === 'race') banner.classList.add('hidden');
     renderSide();
-    update(0);
+    if (mode === 'race') update(0);
   }
 
-  function setGrid(g: Grid): void {
-    grid = g;
-    view.setGrid(g);
-    rebuild();
-    renderRules();
-  }
   function setExplorer(id: ExplorerId): void {
     explorer = id;
     rebuild();
@@ -262,6 +583,7 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   }
 
   function update(dt: number): void {
+    if (mode === 'team') return updateTeam(dt);
     if (!frames.length) return;
     const p = pose(T);
     const ph = phaseAt(p.i);
@@ -320,6 +642,7 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   function renderSide(): void {
     for (const id of ORDER) exBtns[id].classList.toggle('active', id === explorer);
     for (const id of Object.keys(plBtns) as PlannerId[]) plBtns[id].classList.toggle('active', id === planner);
+    turnNote.textContent = String(model.turnCost).replace('.', ',');
     const ex = sim.exploration;
     const opt = optimalRun(grid, planner, model);
     const row = (k: string, v: string, cls = '') => el('div', { class: `row ${cls}` }, el('span', {}, k), el('b', {}, v));
@@ -350,28 +673,34 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
       ['vTurn', 'Vitesse dans les virages (m/s)', 0.05],
       ['turnCost', 'Coût d\'un virage pour Dijkstra / A* (cases)', 0.5],
     ];
-    for (const [k, label, step] of fields) {
-      const inp = el('input', { type: 'number', step: String(step), min: String(step), value: String(model[k]) });
+    for (const [k, label, stepV] of fields) {
+      const inp = el('input', { type: 'number', step: String(stepV), min: String(stepV), value: String(model[k]) });
       inp.onchange = () => {
         const v = Number(inp.value);
-        if (Number.isFinite(v) && v > 0) {
+        if (!(Number.isFinite(v) && v > 0)) inp.value = String(model[k]);
+        else if (k === 'turnCost') setTurnCost(v);
+        else {
           model = { ...model, [k]: v };
           rebuild();
-        } else inp.value = String(model[k]);
+        }
       };
       modelBox.append(el('label', { class: 'row' }, el('span', {}, label), inp));
     }
     const reset = el('button', {}, 'Valeurs par défaut');
     reset.onclick = () => {
+      const tc = model.turnCost;
       model = { ...DEFAULT_MODEL };
-      renderModel();
-      rebuild();
+      if (model.turnCost !== tc) setTurnCost(model.turnCost);
+      else {
+        renderModel();
+        rebuild();
+      }
     };
-    modelBox.append(el('p', { class: 'dim sim-note' }, 'Capteurs parfaits, pas de glissement : la simulation est optimiste par rapport au vrai robot.'), reset);
+    modelBox.append(el('p', { class: 'dim sim-note' }, 'Capteurs parfaits, pas de glissement : la simulation est optimiste par rapport au vrai robot. Le coût d\'un virage est la « pénalité virage » du moteur IEEE.'), reset);
   }
 
   // ---------------------------------------------------------------------------
-  // Comparaison
+  // Comparaison (course chronométrée)
   // ---------------------------------------------------------------------------
   function openCompare(): void {
     const sims = ORDER.map((id) => simulate(grid, id, planner, model));
@@ -399,7 +728,7 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     const flood = sims[ORDER.indexOf('flood')].exploration;
     const ptbl = el('table', { class: 'sim-table' });
     ptbl.append(el('thead', {}, el('tr', {}, ...['Speed run', 'Carte', 'Cases', 'Virages', 'Temps (s)', 'États développés', 'Calcul (ms)'].map((x) => el('th', {}, x)))));
-    const pb = el('tbody');
+    const pbody = el('tbody');
     const csv: string[][] = [['Labyrinthe', 'Exploration', 'But atteint', 'Cases visitées', 'Premier run (s)', 'Exploration totale (s)', 'Speed run (cases)', 'Speed run (virages)', 'Speed run (s)', 'Score (s)']];
     for (const s of sims) {
       const e = s.exploration;
@@ -412,11 +741,11 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
         const p = planPath(grid.size, open, 0, 0, goalCells(grid.size), id, model.turnCost);
         if (p.path.length < 2) continue;
         const t = speedRunFrames(grid.size, p.path, 0, model).time;
-        pb.append(el('tr', { class: id === planner ? 'sel' : '' }, el('td', {}, el('b', {}, PLANNERS[id].label)), el('td', {}, mapName), el('td', {}, String(p.path.length - 1)), el('td', {}, String(p.turns)), el('td', {}, fmt(t, 2)), el('td', {}, String(p.expanded)), el('td', {}, fmt(p.ms, 2))));
+        pbody.append(el('tr', { class: id === planner ? 'sel' : '' }, el('td', {}, el('b', {}, PLANNERS[id].label)), el('td', {}, mapName), el('td', {}, String(p.path.length - 1)), el('td', {}, String(p.turns)), el('td', {}, fmt(t, 2)), el('td', {}, String(p.expanded)), el('td', {}, fmt(p.ms, 2))));
         csv.push([grid.name, PLANNERS[id].label, mapName, String(p.path.length - 1), String(p.turns), fmt(t, 2), String(p.expanded), fmt(p.ms, 2)]);
       }
     }
-    ptbl.append(pb);
+    ptbl.append(pbody);
     const close = el('button', { class: 'primary' }, 'Fermer ', el('kbd', {}, 'Échap'));
     close.onclick = () => compare.classList.add('hidden');
     const csvBtn = el('button', {}, 'Exporter en CSV');
@@ -439,6 +768,18 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   // Commandes
   // ---------------------------------------------------------------------------
   const setPlaying = (on: boolean) => {
+    if (mode === 'team') {
+      if (on && (pb.timedOutNoGoal || pb.stepIdx >= timeline.length - 1)) {
+        pb = initialPlayback();
+        banner.classList.add('hidden');
+        teamDrawn = -1;
+      }
+      pb = { ...pb, playing: on && timeline.length > 0 };
+      tickAcc = 0;
+      teamFrom = pb.stepIdx;
+      playBtn.textContent = pb.playing ? '⏸' : '▶';
+      return;
+    }
     if (on && T >= endT()) {
       T = 0;
       lastIndex = -1;
@@ -459,12 +800,27 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     speedIdx = Math.max(0, Math.min(SPEEDS.length - 1, k));
     speedBtn.textContent = `×${SPEEDS[speedIdx]}`;
   };
+  const setTeamSpeed = (v: number) => {
+    teamSpeed = Math.max(1, Math.min(10, Math.round(v)));
+    teamSpeedIn.value = String(teamSpeed);
+    teamSpeedLbl.firstChild!.textContent = `Vitesse (${teamSpeed}×) `;
+  };
   const setCam = (m: CamMode) => {
     view.setCamera(m, true);
     for (const k of Object.keys(camBtns) as CamMode[]) camBtns[k].classList.toggle('active', k === m);
   };
-  playBtn.onclick = () => setPlaying(!playing);
+  playBtn.onclick = () => setPlaying(mode === 'team' ? !pb.playing : !playing);
   restartBtn.onclick = () => {
+    if (mode === 'team') {
+      // « ↺ Début » : retour au premier pas, compteur de temps remis à zéro
+      pb = initialPlayback();
+      tickAcc = 0;
+      teamFrom = 0;
+      teamDrawn = -1;
+      banner.classList.add('hidden');
+      update(0);
+      return;
+    }
     T = 0;
     lastIndex = -1;
     celebrateT = 0;
@@ -472,9 +828,19 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     update(0);
   };
   stepBack.onclick = () => jumpTo(indexAt(T) - (T > frames[indexAt(T)].t ? 0 : 1));
-  stepFwd.onclick = () => jumpTo(indexAt(T) + 1);
+  stepFwd.onclick = () => {
+    if (mode === 'team') {
+      // « ⏭ +1 Pas »
+      pb = { ...pb, playing: false, stepIdx: Math.min(timeline.length - 1, pb.stepIdx + 1) };
+      teamFrom = pb.stepIdx;
+      update(0);
+      return;
+    }
+    jumpTo(indexAt(T) + 1);
+  };
   endBtn.onclick = () => jumpTo(frames.length - 1);
   speedBtn.onclick = () => setSpeed((speedIdx + 1) % SPEEDS.length);
+  teamSpeedIn.oninput = () => setTeamSpeed(Number(teamSpeedIn.value));
   scrub.oninput = () => {
     playing = false;
     T = (Number(scrub.value) / 1000) * endT();
@@ -487,23 +853,26 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   const onKey = (e: KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const t = e.target as HTMLElement | null;
-    if (t && t.closest('input[type=number], select')) return;
+    if (t && t.closest('input[type=number], input[type=range], select')) return;
     const k = e.key;
     let used = true;
     if (k === 'Escape') {
       if (!compare.classList.contains('hidden')) compare.classList.add('hidden');
       else if (opts.onClose) opts.onClose();
       else used = false;
-    } else if (k === ' ' || k === 'k' || k === 'K') setPlaying(!playing);
+    } else if (step !== 2) used = false;
+    else if (k === ' ' || k === 'k' || k === 'K') setPlaying(mode === 'team' ? !pb.playing : !playing);
     else if (k === 'ArrowRight') stepFwd.click();
-    else if (k === 'ArrowLeft') stepBack.click();
+    else if (k === 'ArrowLeft' && mode === 'race') stepBack.click();
     else if (k === 'Home') restartBtn.click();
-    else if (k === 'End') endBtn.click();
-    else if (k === '+' || k === '=') setSpeed(speedIdx + 1);
-    else if (k === '-' || k === '_') setSpeed(speedIdx - 1);
-    else if (k >= '1' && k <= '4') setExplorer(ORDER[Number(k) - 1]);
+    else if (k === 'End' && mode === 'race') endBtn.click();
+    else if (k === '+' || k === '=') (mode === 'team' ? setTeamSpeed(teamSpeed + 1) : setSpeed(speedIdx + 1));
+    else if (k === '-' || k === '_') (mode === 'team' ? setTeamSpeed(teamSpeed - 1) : setSpeed(speedIdx - 1));
+    else if (k >= '1' && k <= '4') (mode === 'team' ? setTeamAlgo(TEAM_ORDER[Number(k) - 1]) : setExplorer(ORDER[Number(k) - 1]));
+    else if (k === 'm' || k === 'M') setMode(mode === 'team' ? 'race' : 'team');
     else if (k === 'c' || k === 'C') {
-      if (compare.classList.contains('hidden')) openCompare();
+      if (mode === 'team') setStep(3);
+      else if (compare.classList.contains('hidden')) openCompare();
       else compare.classList.add('hidden');
     } else if (k === 'v' || k === 'V') {
       const modes: CamMode[] = ['overview', 'top', 'follow'];
@@ -520,7 +889,8 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
     raf = requestAnimationFrame(loop);
     const dt = lastNow ? Math.min(0.1, (now - lastNow) / 1000) : 0;
     lastNow = now;
-    if (playing) {
+    if (step !== 2) return;
+    if (mode === 'race' && playing) {
       T += dt * SPEEDS[speedIdx];
       if (T >= endT()) {
         T = endT();
@@ -532,14 +902,19 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   };
 
   setSpeed(speedIdx);
+  setTeamSpeed(teamSpeed);
   setCam('overview');
   renderModel();
-  setGrid(grid);
+  setGrid(grid, presentationBase);
+  setMode(mode);
+  setStep(step);
   raf = requestAnimationFrame(loop);
 
   let disposed = false;
   return {
-    start: () => setPlaying(true),
+    start: () => {
+      if (step === 2) setPlaying(true);
+    },
     pause: () => setPlaying(false),
     dispose: () => {
       if (disposed) return;

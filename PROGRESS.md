@@ -69,11 +69,19 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
    IndexedDB atteint (message prévu), slide manquante affichée en image de remplacement (logique en place,
    validée par test unitaire côté validation).
 8. **Tests et documentation** ✅ — README (3 commandes, touches, conseils salle), ce fichier, QUESTIONS.md.
-9. **Simulateur (4 décembre 2026)** ✅ 🧪 — moteur Python de l'équipe porté en TypeScript (`src/core/grid.ts`,
-   `src/core/solvers.ts`) : main gauche / droite, floodfill, exploration complète, speed run BFS / Dijkstra / A*,
-   chrono (profil trapézoïdal) et score APEC ; formats mms .txt / .num ; 13 labyrinthes de compétition réels ;
-   générateur « de compétition » (boucles, but en île). 🧪 `tests/sim.test.ts` (6 tests) ; parcours Playwright
+9. **Simulateur (4 décembre 2026)** ✅ 🧪 — course chronométrée (`src/core/grid.ts`, `src/core/solvers.ts`) :
+   main gauche / droite, floodfill, exploration complète, speed run BFS / Dijkstra / A*, chrono (profil
+   trapézoïdal) et score APEC ; formats mms .txt / .num ; 13 labyrinthes de compétition réels ; générateur « de
+   compétition » (boucles, but en île). 🧪 `tests/sim.test.ts` (6 tests) ; parcours Playwright
    (`#/sim`, touche S en présentation puis Échap, menu pause, 3 tailles d'écran) : 0 erreur console.
+10. **Application de simulation de l'équipe intégrée sans perte (4 décembre 2026)** ✅ 🧪 — port fonction par
+   fonction de son moteur (`src/core/analyze.ts` : 4 algorithmes, exploration ON / OFF, Score MMS, contrôle IEEE),
+   de sa conversion d'images (`src/core/imageMaze.ts`, OpenCV réécrit : flou, Otsu, contours de Suzuki,
+   Douglas-Peucker, perspective), de sa lecture Runs / Temps max (`src/sim/teamPlayback.ts`) et de son interface en
+   3 étapes avec tableau de bord (`src/sim/teamUi.ts`). 🧪 Parité exacte avec le Python : 132 analyses
+   (`tests/analyze.test.ts`, fixture `tests/fixtures/moteur-equipe.json`) et 27 / 27 conversions de ses images
+   d'exemple ; `tests/imageMaze.test.ts` (photos de face et de biais, 16 et 32) ; Playwright 1280 et 1600 px,
+   import photo, touche S, M, C : 0 erreur console.
 
 ## Mesures (navigateur headless, GPU AMD Radeon Vega 8 intégré, 1920 × 1080, DPR 1, 25 slides)
 

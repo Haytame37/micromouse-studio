@@ -30,9 +30,13 @@ Autres commandes : `npm test` (tests unitaires), `npm run build` (vérification 
 ## Repères dans le code
 - `src/core/` : logique pure, testée (labyrinthe, navigation, nomenclature et prix, détection des blocs).
 - `src/play/` : rendu 3D (three.js) : robot, monde, slides, assemblage, HUD.
-- `src/core/grid.ts` et `src/core/solvers.ts` : grille N × N, formats mms (.txt, .num), règles, exploration,
-  speed run, chrono et score (logique pure, testée dans `tests/sim.test.ts`).
-- `src/sim/` : interface et vue 3D du simulateur, labyrinthes de compétition (`src/sim/mazes/`).
+- `src/core/analyze.ts` et `src/core/imageMaze.ts` : moteur IEEE et conversion d'images de l'application de
+  simulation de l'équipe, portés à l'identique. **Ne pas modifier leur comportement** : `tests/analyze.test.ts`
+  compare chaque résultat au moteur Python d'origine. Une évolution se discute d'abord avec son auteur.
+- `src/core/grid.ts` et `src/core/solvers.ts` : grille N × N, formats mms (.txt, .num), règles, course
+  chronométrée (exploration, speed run, chrono et score APEC ; testée dans `tests/sim.test.ts`).
+- `src/sim/` : interface et vue 3D du simulateur (étapes, tableau de bord, lecture Runs / Temps max),
+  crédits (`credits.ts`), labyrinthes de compétition (`src/sim/mazes/`).
 - `src/config/` : écrans de préparation (bibliothèque, plan, paramètres, éditeur de composants).
 - `src/storage/` : stockage local (IndexedDB) et import des slides.
 - `tests/` : tests unitaires (`node --test`).

@@ -1,0 +1,2007 @@
+{
+ "source": "final-project/micromouse-app/backend/engine (solvers.evaluate_all, maze_io.check_ieee_2020_compliance), forward_cost = 1",
+ "mazes": {
+  "AAMC15Maze.txt": {
+   "size": 16,
+   "walls": "0e0e0d040505040504070c04050505070900050104070a0d020e0a0a0c0405070d01060c030c01060b0a08030a0b0e0e0d060a090401060905020a0d000501020d0209070a0e0b0e0e0900070804060a0c000505030a0c030a0d00070a0a0a0b0a0905060c010105010500070a0b090708050708030e0e0c060d00070805060e09060d030d000001030e080500070a0a0c0104070c030a0d05020807080501020a0c030c030c01070c0308060805060b0a0805030c030d04020e0b09000500060a08070c030e0d020b090405030e0b0a0a0a0c030c020c020c05030c040105030a09020e0a0b0a08020c050308040406090501010105030b0b0905070b0b0b0b",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "ece9dff205f6ccf8aaf83c011a1598c5ed990fb3e561ba4dcf1a91ba74fdae97",
+     "mms": {
+      "bfs": 1928,
+      "dijkstra": 1929,
+      "astar": 1929,
+      "flood_fill": 1929
+     }
+    },
+    "1.0:False": {
+     "sha256": "b1e0d42793962760cd7043e74487e93c8a43349402fef36420bbd776bac2ec4c",
+     "mms": {
+      "bfs": 1946,
+      "dijkstra": 1946,
+      "astar": 1946,
+      "flood_fill": 1946
+     }
+    },
+    "2.0:True": {
+     "sha256": "b70d43baab01bcf83f4a0fcd024824af6dcafe4489dea74129579e8ebcf78bc8",
+     "mms": {
+      "bfs": 1905,
+      "dijkstra": 1906,
+      "astar": 1906,
+      "flood_fill": 1906
+     }
+    },
+    "2.0:False": {
+     "sha256": "a2f75cea11befe8fb068c0d2948ad2179404673090a95df54b00253656d9878f",
+     "mms": {
+      "bfs": 1925,
+      "dijkstra": 1925,
+      "astar": 1925,
+      "flood_fill": 1925
+     }
+    },
+    "3.0:True": {
+     "sha256": "95040bbf649d763340b0703afcaf2259c72d503b781af98a3437ef42adc7182c",
+     "mms": {
+      "bfs": 1882,
+      "dijkstra": 1883,
+      "astar": 1883,
+      "flood_fill": 1883
+     }
+    },
+    "3.0:False": {
+     "sha256": "8ad2f0b8865e444047ef8677ceed527daa39d4faccff79ed19aa548ccebfa15d",
+     "mms": {
+      "bfs": 1904,
+      "dijkstra": 1904,
+      "astar": 1904,
+      "flood_fill": 1904
+     }
+    }
+   }
+  },
+  "AAMC16Maze.txt": {
+   "size": 16,
+   "walls": "0e0e0c050505050505050505050504070a0a08040505060e0e0e0e0e0e0e09060a08020a0c06080000000000000004020a0b0a0a0a0a0b0b0b0b0b0b0b0b0b0a0805030a0a090505050505050505060a0a0c05030a0c050505060d040505030a0a08070d020a0c0505020d010504060a0a08070d020a0a0c0608050505030b0a0a0a0e0e0a0a0b08030b0c0505060c020a090101030a0c01070c030c05030a0a0805060e0f0800070c030d0105060a0a080609020c030b0c030e0c0505030a0a0a09060b090505030c02090505060a0a080609060f0c05050309050505030a0a0a09060906090505050505050505030a09070905010505050505050505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "e06b6c59600006599c8ce995c51418d259ae119d32fc1a9beb486172e90247ff",
+     "mms": {
+      "bfs": 1863,
+      "dijkstra": 1882,
+      "astar": 1882,
+      "flood_fill": 1882
+     }
+    },
+    "1.0:False": {
+     "sha256": "0631146c6590275a538ca74ac465bea65118afb39583f22efff3f47bdf45c7c5",
+     "mms": {
+      "bfs": 1907,
+      "dijkstra": 1907,
+      "astar": 1907,
+      "flood_fill": 1907
+     }
+    },
+    "2.0:True": {
+     "sha256": "87aa4bb55314c3b1e72a8ef614d140a94635828575e11165e8566af5223df640",
+     "mms": {
+      "bfs": 1837,
+      "dijkstra": 1856,
+      "astar": 1856,
+      "flood_fill": 1856
+     }
+    },
+    "2.0:False": {
+     "sha256": "120200f1b6c2d8339168168e196e7585268c19dfafc81ed50c7a14e28c0df252",
+     "mms": {
+      "bfs": 1883,
+      "dijkstra": 1883,
+      "astar": 1883,
+      "flood_fill": 1883
+     }
+    },
+    "3.0:True": {
+     "sha256": "3b7cd4e7b80b1f720db1c87055ecc752e433c9592940624d5f34b8fa4061cb6d",
+     "mms": {
+      "bfs": 1811,
+      "dijkstra": 1830,
+      "astar": 1830,
+      "flood_fill": 1830
+     }
+    },
+    "3.0:False": {
+     "sha256": "5a16bbaa6e045c27ee7c0b2b6abaa6613e1e59820050d32951383b78e361d8ae",
+     "mms": {
+      "bfs": 1859,
+      "dijkstra": 1859,
+      "astar": 1859,
+      "flood_fill": 1859
+     }
+    }
+   }
+  },
+  "AAMC17Maze.txt": {
+   "size": 16,
+   "walls": "0e0e0c050505050505050505050504070a0a08040505060e0e0e0e0e0e0e09060a08020a0c06080000000000000004020a0b0a0a0a0a0b0b0b0b0b0b0b0b0b0a0805030a0a090505050505050505060a0a0c05030a0c050505060d040505030a0a08070d020a0c0505020d010504060a0a08070d020a0a0c0608050505030b0a0a0a0e0e0a0a0b08030b0c0505060c020a090101030a0c01070c030c05030a0a0805060e0f0800070c030d0105060a0a080609020c030b0c030e0c0505030a0a0a09060b090505030c02090505060a0a080609060f0c05050309050505030a0a0a09060906090505050505050505030a09070905010505050505050505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "e06b6c59600006599c8ce995c51418d259ae119d32fc1a9beb486172e90247ff",
+     "mms": {
+      "bfs": 1863,
+      "dijkstra": 1882,
+      "astar": 1882,
+      "flood_fill": 1882
+     }
+    },
+    "1.0:False": {
+     "sha256": "0631146c6590275a538ca74ac465bea65118afb39583f22efff3f47bdf45c7c5",
+     "mms": {
+      "bfs": 1907,
+      "dijkstra": 1907,
+      "astar": 1907,
+      "flood_fill": 1907
+     }
+    },
+    "2.0:True": {
+     "sha256": "87aa4bb55314c3b1e72a8ef614d140a94635828575e11165e8566af5223df640",
+     "mms": {
+      "bfs": 1837,
+      "dijkstra": 1856,
+      "astar": 1856,
+      "flood_fill": 1856
+     }
+    },
+    "2.0:False": {
+     "sha256": "120200f1b6c2d8339168168e196e7585268c19dfafc81ed50c7a14e28c0df252",
+     "mms": {
+      "bfs": 1883,
+      "dijkstra": 1883,
+      "astar": 1883,
+      "flood_fill": 1883
+     }
+    },
+    "3.0:True": {
+     "sha256": "3b7cd4e7b80b1f720db1c87055ecc752e433c9592940624d5f34b8fa4061cb6d",
+     "mms": {
+      "bfs": 1811,
+      "dijkstra": 1830,
+      "astar": 1830,
+      "flood_fill": 1830
+     }
+    },
+    "3.0:False": {
+     "sha256": "5a16bbaa6e045c27ee7c0b2b6abaa6613e1e59820050d32951383b78e361d8ae",
+     "mms": {
+      "bfs": 1859,
+      "dijkstra": 1859,
+      "astar": 1859,
+      "flood_fill": 1859
+     }
+    }
+   }
+  },
+  "AAMC18Maze.txt": {
+   "size": 16,
+   "walls": "0e0e0e0e0c04070e0c060d0404050506080000000208050002090402080505020a0a0a0a08020e0a09040308010405030a0901030a090001050104010608060e0a0c060c0004030c04060a0c01020a0a080309030a0a0c020b0a08030c01020a0a0c05040101020905030a0e0904010208000609070c030c060e09020c030e0a0b0a0904070a0e090208060b0a0d00020e09060904020906090209060a0e0a0a080609060a0a0e0a0e0a0d01000000020a09050308030901000004060a0a0a0a08060c05030c0505020a0a09020a08020a08010505000505010209060900030a080105040501050405010609060a0e0a0b0d0501050505010505010501010103",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "5d373cc627c0ba23837e69e933b914f6eeedfc95d786c3dec8c2fd52b9de7e3d",
+     "mms": {
+      "bfs": 1913,
+      "dijkstra": 1937,
+      "astar": 1937,
+      "flood_fill": 1937
+     }
+    },
+    "1.0:False": {
+     "sha256": "7ee5642ce4d6db5d3137b88d02fb6137b51667fb0cd39383d94d7b1594817a66",
+     "mms": {
+      "bfs": 1956,
+      "dijkstra": 1956,
+      "astar": 1956,
+      "flood_fill": 1956
+     }
+    },
+    "2.0:True": {
+     "sha256": "b0f5e80ec2b8d8747e8a33a051ee644ec119bfa05dd15783642ae6499af77f91",
+     "mms": {
+      "bfs": 1899,
+      "dijkstra": 1919,
+      "astar": 1919,
+      "flood_fill": 1919
+     }
+    },
+    "2.0:False": {
+     "sha256": "64e03b66c3f62665fd61833f8ffa73335426f8eab127ef9b8b6dec24c4705056",
+     "mms": {
+      "bfs": 1944,
+      "dijkstra": 1944,
+      "astar": 1944,
+      "flood_fill": 1944
+     }
+    },
+    "3.0:True": {
+     "sha256": "a21ec929e6cfd43557590625b500dc66b3178020682df3241e2ebfdec8b01b46",
+     "mms": {
+      "bfs": 1885,
+      "dijkstra": 1901,
+      "astar": 1901,
+      "flood_fill": 1901
+     }
+    },
+    "3.0:False": {
+     "sha256": "8c9ca3b6927c3c68e6feb5fad1c63b21387b5cdb33b3609774d1229d62e7897d",
+     "mms": {
+      "bfs": 1932,
+      "dijkstra": 1932,
+      "astar": 1932,
+      "flood_fill": 1932
+     }
+    }
+   }
+  },
+  "AAMC22Maze.txt": {
+   "size": 16,
+   "walls": "0e0c05070d0404060c050504040405060a0a0d04070b0a0a0a0e0e0a0a08070a09020e0804050208000000020a0905020c030a0b08070b0b0b0b0b0b0b0c05020806090401060c0505050504070a0d020a090608070a08060c060e0a0e08070a080608020d020a09030a0802080005020a09030a0c030a0c04030a0a0a0a0d020805050208050309030e0a0a0a08070a0805070a0a0e0e0c05030a0a0a0805020805070a0a08030905060801030a0e0a080505020a0805070e0a0a0c04030b0a08070f0a0a090505010101020a0c050208050502080405050505070a0a0a0d0208070f0a0b090505050505010308070a09050501050505050505050505010503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "5ac6623df17d30c8a4027cc206007d405cc7ca9ee527dd1b23b3e0209afd7e50",
+     "mms": {
+      "bfs": 1910,
+      "dijkstra": 1926,
+      "astar": 1926,
+      "flood_fill": 1926
+     }
+    },
+    "1.0:False": {
+     "sha256": "514cf41c4e821e4e31ebaf57b3c4e823a2999da41d574c8b8dd19723cf871b7b",
+     "mms": {
+      "bfs": 1944,
+      "dijkstra": 1944,
+      "astar": 1944,
+      "flood_fill": 1944
+     }
+    },
+    "2.0:True": {
+     "sha256": "c2d2128df36956586e77e5fb9561bde40d2bfb0b05d3b86d1170541e3240a670",
+     "mms": {
+      "bfs": 1885,
+      "dijkstra": 1905,
+      "astar": 1905,
+      "flood_fill": 1901
+     }
+    },
+    "2.0:False": {
+     "sha256": "f24f8e877cb54cc87bace47162f83b4ccbf8b60fb5b8220805a1ea171f28878d",
+     "mms": {
+      "bfs": 1921,
+      "dijkstra": 1925,
+      "astar": 1925,
+      "flood_fill": 1925
+     }
+    },
+    "3.0:True": {
+     "sha256": "e958608485fca63a5bf8bc787130e3f5c65e85fd89ccb05599019002b5ff67d6",
+     "mms": {
+      "bfs": 1860,
+      "dijkstra": 1884,
+      "astar": 1884,
+      "flood_fill": 1876
+     }
+    },
+    "3.0:False": {
+     "sha256": "6e25fd05815b83fe39a0289ca32444c40afbf8378272ee16968de2281c0677b9",
+     "mms": {
+      "bfs": 1898,
+      "dijkstra": 1906,
+      "astar": 1906,
+      "flood_fill": 1906
+     }
+    }
+   }
+  },
+  "AAMC23Maze.txt": {
+   "size": 16,
+   "walls": "0e0c060d060e0e0c050505040505050608030904020801010505060a0c060c02080505020a0a0c05040403080308030a0a0e0e0a0a0a09060a0805020d000502080001020a0a0c030a0b0d00050104030a0b0e0a0a0a08060b0c050105040007080401020a0a0b0905020d04050208060a09070a0901070c060a0e080401020a08050500060d06090208000309060a0a0805070a08060807080208040500020a080507080308030c03080309050208030805050004030c030c030c050500010608070e0a0b0c030d030c020e0e090402080501020d0105060d0208000005020a08070e08060c060a0c01030b0b0e0a0a0905010309030901030d050505010103",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "cd95867f2623af196d7aff17bc975d20b240b3819147c130fd8237425d43e797",
+     "mms": {
+      "bfs": 1918,
+      "dijkstra": 1931,
+      "astar": 1931,
+      "flood_fill": 1931
+     }
+    },
+    "1.0:False": {
+     "sha256": "f54812346c81f61e8e5b9547108652f6b281ebd8443b65b2226c3d16487ad154",
+     "mms": {
+      "bfs": 1946,
+      "dijkstra": 1946,
+      "astar": 1946,
+      "flood_fill": 1946
+     }
+    },
+    "2.0:True": {
+     "sha256": "45346ba4e7ecde5d007649625e0ddbb9959c766e8057fb795afe74fad5008ae7",
+     "mms": {
+      "bfs": 1898,
+      "dijkstra": 1911,
+      "astar": 1911,
+      "flood_fill": 1911
+     }
+    },
+    "2.0:False": {
+     "sha256": "082e45868adec0bfdfcb755f0a7653451493776e8cf2d6432640b3f618fdc06a",
+     "mms": {
+      "bfs": 1928,
+      "dijkstra": 1932,
+      "astar": 1932,
+      "flood_fill": 1932
+     }
+    },
+    "3.0:True": {
+     "sha256": "ad11608d00fff9cfd67e104c3ca69d2c8d1f1063e0adfaaa46de78cde8885c2b",
+     "mms": {
+      "bfs": 1878,
+      "dijkstra": 1891,
+      "astar": 1891,
+      "flood_fill": 1891
+     }
+    },
+    "3.0:False": {
+     "sha256": "5c84abcb8080808ce57c316c00a74905665bc3806fbab32e1dc4e6d282e65704",
+     "mms": {
+      "bfs": 1910,
+      "dijkstra": 1918,
+      "astar": 1918,
+      "flood_fill": 1918
+     }
+    }
+   }
+  },
+  "AAMC24Maze.txt": {
+   "size": 16,
+   "walls": "0e0c060d060e0e0c050505040505050608030904000001010505060a0d060c02080504020a080405060c030a0d00030a08070b0800030906080005020d00070a0904050208070c030a0b0d00050104030e0a0e0a090708060b0c050105040007080102080404030b0d020d060d0208060a0d00030a0b0e0c060a0e080401020a08070a0e0a0d02090208000309060a0a0804000001060a0e080208040500020a0a0a0a0a0c02080103080309050208030a0b0b0a0b08000504030c05050001060804040004020905030c020e0e0904020a0b0a0b0a0805060d0208000005020a080708070a08060a0c01030a0b0e0a0a0905010501030901030d050105010103",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "10b567806a5f76d7a4c646be8eeb83c83d1f77c66f8a655a98a98e54de9263cf",
+     "mms": {
+      "bfs": 1949,
+      "dijkstra": 1957,
+      "astar": 1957,
+      "flood_fill": 1957
+     }
+    },
+    "1.0:False": {
+     "sha256": "974b7937921b48784673ed4d2db03c054ece2c3426660804d4d497c088083794",
+     "mms": {
+      "bfs": 1968,
+      "dijkstra": 1968,
+      "astar": 1968,
+      "flood_fill": 1968
+     }
+    },
+    "2.0:True": {
+     "sha256": "a45df6f19e66ad18dcfe42f66da2683094c3d8ad5724d0ce4dd32c023eb08123",
+     "mms": {
+      "bfs": 1937,
+      "dijkstra": 1945,
+      "astar": 1945,
+      "flood_fill": 1945
+     }
+    },
+    "2.0:False": {
+     "sha256": "4478dbd644d21fe8aa132ee099b2f89f0ffd417fe58aa3fc2a04c6d935a1ce38",
+     "mms": {
+      "bfs": 1958,
+      "dijkstra": 1958,
+      "astar": 1958,
+      "flood_fill": 1958
+     }
+    },
+    "3.0:True": {
+     "sha256": "a7a902fa4396fd7a3bb18dd152d124b00642bfb1e2e3c22add5c3462c4005cc1",
+     "mms": {
+      "bfs": 1925,
+      "dijkstra": 1933,
+      "astar": 1933,
+      "flood_fill": 1933
+     }
+    },
+    "3.0:False": {
+     "sha256": "472803fa7eee2f5a273c2d6b6af452231c812a1d74429621acbf39e7ec0e9aaa",
+     "mms": {
+      "bfs": 1948,
+      "dijkstra": 1948,
+      "astar": 1948,
+      "flood_fill": 1948
+     }
+    }
+   }
+  },
+  "japan2008hef_testOK.txt": {
+   "size": 32,
+   "walls": "0e0e0c04050505050504070c05050505040505050505040505050505050505060a0a0a0a0d0505070c030c010505050501050505060f0a0f0e0d05050505060a0a0b0a09050405050104030f0c070c0505060d060905020e0805050505060a0a0805030c060a0e0e0c030f0c030c030c0609060b0c060a0b0a0c0504060a0a0a0a0e0c00020b08030a0f0c030c030e0a0906090608020a0e0a0a0e09030a0a0a0a0a0800020c030e0b0d020c030c03090609060b08020a0b0a0a080505020a0a0a0a0801030a0c01060f09030c030c070906090609030a0e0a0a0a0c060b0a0a0a0a0a0c04030a0c01060f0c030c030c06090609060d020b0a0a0a090105030a08020a0a0a0c030a0e0905030c030c030906090609060a0e0a0a0905050505020a0a0a08030a0c0309070d05030c030c06090609060a0a0b0a0905050505070b0a0a0b0a0c030a0c0505040505030c03090609050309030e0904050405070c070a0a0c030a0e0a0a0e0e08050505030d070905050505060b0c030e0b0e0d00070a0a0a0c030a0a0a0b0b0a0d0505050505050505070d0105020d00060a0d00070a0a0a09060b0b080505020c060c060c05060c040404040609060a0a0a0d00070a0a090609060c030c060a0a0a0a08010502090000000000070a0a08000500070a0a0e09060b0a0c000208030903080507080609010101030c030a0a0a0d00070802080608060a080002080505060b0d0503090504050505020d00030a0d00070a0a08020a0a0a0901030a0f0c030c050505050609060d0609060b0e0b0d01060a0a0802080309050504020c030d00050505040107090609070905010505060a0a0a080208070c060e0a08030d05020c0506080505060904060d0405060f0a0b0a0a08020a0c030a0a0a0a0d05070a0a0f0a08050501060a0905030f09060b0e0a0a08030a08070a0a08030c050502090503080504050309060c05060f0a0c030a0a0a0c0308070a0a0a0c01050501050504030e0905060e0a09060905020a0e0a0a0a0a0c020e0b0a0a0904050504050501060b0c05030b0a0e0905060b0a0b08020a0a09020a0c020906090505020c050608050105060c02090506090501060a0a0a09060a0a08020e0a0d05070a0a0f0a08050504030b0905060905060f0a0a0a08060b0a0b08020a09060d0502090503080505030c05050609050609070a0a0a080106090609030a0e09060d000505050104070c030d060905060905060a0a0a0a0e09060b0c05020a0e09060905040405030c010506080506090504030a0a0a0a0a0e09060a0f0a0a08060905060b0b0c05030c060a090500050709070a0a0a0b0a0b0e0b09060a0b09010507090505030d05030b09050609050505070a0901050105010505010105050505050505050505050505050501050505050503",
+   "ieee": {
+    "standard": "Half-Size (≤32×32)",
+    "is_half_size": true,
+    "compliant": false,
+    "score_pct": 75,
+    "passed_count": 3,
+    "total_checks": 4,
+    "entrances": 2,
+    "checks": [
+     {
+      "rule": "Dimensions Half-Size (≤ 32×32)",
+      "passed": true,
+      "detail": "32×32"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "Entrée(s) zone d'arrivée (≥ 1)",
+      "passed": true,
+      "detail": "2 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": false,
+      "detail": "35 treillis"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "14e168f5683b21a61ef13a27555498b2001acf605d45019037a4edbbe8fc8e86",
+     "mms": {
+      "bfs": 1796,
+      "dijkstra": 1838,
+      "astar": 1838,
+      "flood_fill": 1838
+     }
+    },
+    "1.0:False": {
+     "sha256": "2f8feadc68f90f724d81ae4556029683843b5293464a8e5b09acf3b4b218c6c9",
+     "mms": {
+      "bfs": 1875,
+      "dijkstra": 1875,
+      "astar": 1875,
+      "flood_fill": 1875
+     }
+    },
+    "2.0:True": {
+     "sha256": "f59751f5f798b3212e1f34f8933a5d570cab5ef6424d0242050e44240bceec92",
+     "mms": {
+      "bfs": 1735,
+      "dijkstra": 1803,
+      "astar": 1803,
+      "flood_fill": 1803
+     }
+    },
+    "2.0:False": {
+     "sha256": "bd1d11a84ec70ba36b46f34fd88a7fa6da692bd518628a2b9e0ce6e340739196",
+     "mms": {
+      "bfs": 1846,
+      "dijkstra": 1846,
+      "astar": 1846,
+      "flood_fill": 1846
+     }
+    },
+    "3.0:True": {
+     "sha256": "3f9607e8d0d88be95ee436839820738429c9bcb87fa00562163188e5bce36139",
+     "mms": {
+      "bfs": 1674,
+      "dijkstra": 1768,
+      "astar": 1768,
+      "flood_fill": 1768
+     }
+    },
+    "3.0:False": {
+     "sha256": "1641be31fe427237021ec356e420470cfb774846ad5bd83ed4cf359101bfc29f",
+     "mms": {
+      "bfs": 1817,
+      "dijkstra": 1817,
+      "astar": 1817,
+      "flood_fill": 1817
+     }
+    }
+   }
+  },
+  "uk2016q.txt": {
+   "size": 16,
+   "walls": "0e0c0505060c050404050405040405060a080505020a0c020a0c030c030a0e0a0a0b0e0e0a08020a08030c030c030a0a08050100030a0a08030c030c020d020a0a0e0e0b0c0309030c030c0308070a0a0900000401040504030c010501070a0a0c030a0b0c030c030d010505060c020a0904030c030c030c0405060e09030a0a0e0805030c030e09030e0a0a0d060a0a09000505030e0805060902090608030a0c00070d0501030d0105000400030c020a0a0d050405050505060b0a0904030a090105060a0d0404040105020d01060a0c05050308070a0a080404000404030a0a0d050501050101030b0b0b0a08070a09050505050505050505050501010503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "b273427e639738e43789f74cadb079abd6a098ccded87e7c69672cfd7e3d2e89",
+     "mms": {
+      "bfs": 1910,
+      "dijkstra": 1902,
+      "astar": 1902,
+      "flood_fill": 1902
+     }
+    },
+    "1.0:False": {
+     "sha256": "b87e88a4f6f012528d279e6ed1d3432ee0e3a2be66d57387a473c495bec31edd",
+     "mms": {
+      "bfs": 1940,
+      "dijkstra": 1940,
+      "astar": 1940,
+      "flood_fill": 1940
+     }
+    },
+    "2.0:True": {
+     "sha256": "f529476830fb26d73b0321bd3532ddc0f2acd2f8aff8548999765dbb2a0ed5da",
+     "mms": {
+      "bfs": 1891,
+      "dijkstra": 1879,
+      "astar": 1879,
+      "flood_fill": 1875
+     }
+    },
+    "2.0:False": {
+     "sha256": "3523540091f63ed9725847448623ee39ebb5b4c7ce800b39fe2f5e952d2c4b09",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1927,
+      "astar": 1927,
+      "flood_fill": 1927
+     }
+    },
+    "3.0:True": {
+     "sha256": "c35eeefaa99547102f2fe1c525da244304581369f57c90f44dc922e03d515a93",
+     "mms": {
+      "bfs": 1872,
+      "dijkstra": 1856,
+      "astar": 1856,
+      "flood_fill": 1848
+     }
+    },
+    "3.0:False": {
+     "sha256": "70b50da3bbc9561b2e87e2cfd638378495be5f1efc6ca2f3c8f6b61e452c0714",
+     "mms": {
+      "bfs": 1914,
+      "dijkstra": 1914,
+      "astar": 1914,
+      "flood_fill": 1914
+     }
+    }
+   }
+  },
+  "uk2017f.txt": {
+   "size": 16,
+   "walls": "0e0c05060d0405060e0d0505040405060a0a0e090609060a0a0e0c05020b0c030a0a08060905030b08020b0c030c030e0a0a0a09060d04060a0a0c030c030c020a0a0a0d0105030a0a08030c030c030a0a0a0a0e0c0404020a080609050105020a0a0a0a0a0a0a0b0b0b0a0c060c060a090103080309030c060d020b090309020c05050105050709010501040505060a0a0c060e0d050404070d060b0d060a0a0903090105060a09060e080504020a0a0c040505050101060a0a0805030b0b0a0a0b0c05060c060a0a08020d04070d020a0d0007090309030a0a0b0d00070c030a0d00050405070e0a08070d0107090609050107090505030901050505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "22e44642747b98c2e6cfc07d2080b7ad8dcfd057b0936b75ca98db6530e495de",
+     "mms": {
+      "bfs": 1807,
+      "dijkstra": 1806,
+      "astar": 1806,
+      "flood_fill": 1806
+     }
+    },
+    "1.0:False": {
+     "sha256": "9522a44098fa7246828ab54338b7d57bf4ce57b77abbd9cc8b3f54e5003e3fda",
+     "mms": {
+      "bfs": 1841,
+      "dijkstra": 1841,
+      "astar": 1841,
+      "flood_fill": 1841
+     }
+    },
+    "2.0:True": {
+     "sha256": "fcf8df07c289e2c132f8edfd23465ee441ac158116ea8fa712b720e7ae8ed0bb",
+     "mms": {
+      "bfs": 1750,
+      "dijkstra": 1749,
+      "astar": 1749,
+      "flood_fill": 1749
+     }
+    },
+    "2.0:False": {
+     "sha256": "66260803d2f3c0dcf6276acb39735aa29084709298578e714d7745f4b0c88a2c",
+     "mms": {
+      "bfs": 1786,
+      "dijkstra": 1786,
+      "astar": 1786,
+      "flood_fill": 1786
+     }
+    },
+    "3.0:True": {
+     "sha256": "bc85597640d99eaabfd5d389ba5c7e6823a4c0c07fb68a350a8427ddfe2afc4c",
+     "mms": {
+      "bfs": 1693,
+      "dijkstra": 1692,
+      "astar": 1692,
+      "flood_fill": 1692
+     }
+    },
+    "3.0:False": {
+     "sha256": "1547fe3bb8a4f128b1182a25223325668059368d02a77f36e3daff602dce7089",
+     "mms": {
+      "bfs": 1731,
+      "dijkstra": 1731,
+      "astar": 1731,
+      "flood_fill": 1731
+     }
+    }
+   }
+  },
+  "uk2017q.txt": {
+   "size": 16,
+   "walls": "0e0c05060d0405060c0505070c0405060a0a0e090609060a0a0e0c05020b0c030a0a08060905030900020b0c030c030e0a0a0a09060d04060a0a0c030c030c020a0a0a0d0105030a0a09030c030c030a0a0a0a0e0c060c020a0c050105030d020a0a0a0a0a0a0a0b0b0b0e0c060c060a090103080309030c060d0103090309020c05050105050709010505040504060a0a0c060e0d050404070d060b0d020a0a0903090105060a09060e080505020b0a0c040505050309060a0a08050609070a0a0b0c05060c060a0a08020d00070d020a0d0007090309030a0a0b0d00070c030a0d00050405070e0a08070d0107090609050107090505030901050505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "62b2dfdefd64943d062e5feb33402d53ddcf0517ac65dec3ce2b6ce70f046eef",
+     "mms": {
+      "bfs": 1809,
+      "dijkstra": 1829,
+      "astar": 1829,
+      "flood_fill": 1829
+     }
+    },
+    "1.0:False": {
+     "sha256": "7bcfbe43ba0f0b60d532c3427476d680be011dcaa925bfc5d6015ce6c2578d86",
+     "mms": {
+      "bfs": 1859,
+      "dijkstra": 1859,
+      "astar": 1859,
+      "flood_fill": 1859
+     }
+    },
+    "2.0:True": {
+     "sha256": "3ff075acd756b261ae792cfc9061273a95ebc9c90ff91e6bfdc0bc377d9c2b58",
+     "mms": {
+      "bfs": 1760,
+      "dijkstra": 1780,
+      "astar": 1780,
+      "flood_fill": 1780
+     }
+    },
+    "2.0:False": {
+     "sha256": "de75f07b2c64008add2180c5abfb8d3cf338cd97ab3fdee5ca8be0bc633b0be2",
+     "mms": {
+      "bfs": 1812,
+      "dijkstra": 1812,
+      "astar": 1812,
+      "flood_fill": 1812
+     }
+    },
+    "3.0:True": {
+     "sha256": "9f9a5021415774975e4ed2d6ad03808977321f769fc5c4464150b15fc38d8def",
+     "mms": {
+      "bfs": 1711,
+      "dijkstra": 1731,
+      "astar": 1731,
+      "flood_fill": 1731
+     }
+    },
+    "3.0:False": {
+     "sha256": "af8e5b8d1bbf0abee66f263ce32271e3d6bc275adb2e64ae1d9c77d29b719785",
+     "mms": {
+      "bfs": 1765,
+      "dijkstra": 1765,
+      "astar": 1765,
+      "flood_fill": 1765
+     }
+    }
+   }
+  },
+  "uk2018f.txt": {
+   "size": 16,
+   "walls": "0e0e0c05050505060d050505040405060a08030c050506080405060e0a08060a08030c030c0609020b0c0308030a0a0a0a0c030c020905020e0a0c030c01020a0a0a0c020905060a0a0a0b0c030c020a0a09020a0c04030a0a0a0c0104030b0a0a0d0100030a0c0101010105030c05020a0c05010501030c060d070c05020c020a0905040504060901060c030c020a0a08050609050208060e0a0905020a0a0a0a0e0a0c05030a0a09020e0e0800020a0a0a09020c050209060801020a0a0a0a0a0a0c030a0c0005020905010101020a0a09030c030a0904020d05060d05020a0a0c05020c030c020a0c05030d05030a09030d01010503090101050505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "232c908c9564b4b039b22a6b9e0dfb70824dc8321b085054bea198893def640e",
+     "mms": {
+      "bfs": 1899,
+      "dijkstra": 1899,
+      "astar": 1899,
+      "flood_fill": 1899
+     }
+    },
+    "1.0:False": {
+     "sha256": "e5775629d16eda39967861088ef72bf559f90f05ac028df72c2ffb1efc85eb62",
+     "mms": {
+      "bfs": 1925,
+      "dijkstra": 1927,
+      "astar": 1927,
+      "flood_fill": 1927
+     }
+    },
+    "2.0:True": {
+     "sha256": "005cb69b7bb36ccb6a3cc428d13999ab5fbebbad52f61ad1a505c1f5eada0f36",
+     "mms": {
+      "bfs": 1882,
+      "dijkstra": 1876,
+      "astar": 1876,
+      "flood_fill": 1876
+     }
+    },
+    "2.0:False": {
+     "sha256": "faff85e42e549cd3f22eb776b53aab6bb6d2cd589a5fe64062abe14ac82633c3",
+     "mms": {
+      "bfs": 1904,
+      "dijkstra": 1912,
+      "astar": 1912,
+      "flood_fill": 1912
+     }
+    },
+    "3.0:True": {
+     "sha256": "67499b4a624031f057013fbe7beb560eb93864ceb7816eeb68208048875e8e59",
+     "mms": {
+      "bfs": 1865,
+      "dijkstra": 1853,
+      "astar": 1853,
+      "flood_fill": 1853
+     }
+    },
+    "3.0:False": {
+     "sha256": "47dd5264eea7827cf9484fb59070fd7a723992a028562648f0b41fb249dc1eb0",
+     "mms": {
+      "bfs": 1883,
+      "dijkstra": 1897,
+      "astar": 1897,
+      "flood_fill": 1897
+     }
+    }
+   }
+  },
+  "uk2018q.txt": {
+   "size": 16,
+   "walls": "0e0e0c05050505060d050505040504060a08030c050506080405060e0a0c020a08030c030c0609030b0c0308030a0a0a0a0c030c020905060e0a0c030c01030a0a0a0c020905060a0a08030c030c060a0a09020b0c05030a0a0b0c030c030a0a0a0d0104030e0c0101050105030c030a0a0c05030d01030c060d050405020e0a0a0905060d040609010504030c020a0a08050609050208060c070905020a0a0a0a0e0a0c0501020a09060e0e0901020a0a0a09020c050209060801020e0e0a0a0a0a0c030a0c0005020a0e090001020a0a09030c030a0904030901060905020a0a0c05020c030c020c0405030d05030a09030d01010503090309050505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "a3a505530e548770143a6882c6d0d88ed403328f3f0eafd1a4a9dc8e323b277a",
+     "mms": {
+      "bfs": 1900,
+      "dijkstra": 1891,
+      "astar": 1891,
+      "flood_fill": 1891
+     }
+    },
+    "1.0:False": {
+     "sha256": "8c284757ca2185c83392781215f01492d2f9dc5cc26e15504a1b8f52acebea4e",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1927,
+      "astar": 1927,
+      "flood_fill": 1927
+     }
+    },
+    "2.0:True": {
+     "sha256": "887c235a2df51a073b3f5ace11b5fe26b4cda01b415d00aca41da2b562ea6403",
+     "mms": {
+      "bfs": 1875,
+      "dijkstra": 1854,
+      "astar": 1854,
+      "flood_fill": 1854
+     }
+    },
+    "2.0:False": {
+     "sha256": "425f1a203efb42ce61cd860504bc5a2a5d22f2cc927ea887843cdd5012f17986",
+     "mms": {
+      "bfs": 1904,
+      "dijkstra": 1904,
+      "astar": 1904,
+      "flood_fill": 1904
+     }
+    },
+    "3.0:True": {
+     "sha256": "327c430f620bde8762f9752018d601471f0a1be5304cf15402a34564944717b9",
+     "mms": {
+      "bfs": 1850,
+      "dijkstra": 1817,
+      "astar": 1817,
+      "flood_fill": 1817
+     }
+    },
+    "3.0:False": {
+     "sha256": "1d6359c1813432fc97e625ea87553b9100185b725e954c53208b11ceddefa5fd",
+     "mms": {
+      "bfs": 1881,
+      "dijkstra": 1881,
+      "astar": 1881,
+      "flood_fill": 1881
+     }
+    }
+   }
+  },
+  "uk2019f.txt": {
+   "size": 16,
+   "walls": "0e0c0504050404060c050505050505060a0a0c030c030a0a0a0d0405050505030a09030c030c020a0a0d01050505050608060c030c030a0a0a0e0c05050505030a09030c030c03090308020c05050506080505010500070e0c030a08070c05020904070c060907090104020b0c030c030e0a0c030805060c060b0905030c0106080209060a0c0309010404070c0105030a09070a08030e0c060b0a0c000404060a0c05030a0c020b0805020a0a0b0b0a0a0905060a0a080609060b0a0905060b09060d020a0a0a0906090609050609060c030c030a08020e0906090406090402080709060a0a0a0805030e0b0905030a09050503090103090505010505050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "db032f730e1cfa3d5ad30bef81ed2b06ff9206756222b7792fb93674755a536e",
+     "mms": {
+      "bfs": 1813,
+      "dijkstra": 1827,
+      "astar": 1827,
+      "flood_fill": 1827
+     }
+    },
+    "1.0:False": {
+     "sha256": "7dac04842c275276fccfdc05fdac7e9a8cbcb0e01d79cd99a8344fc060a12c33",
+     "mms": {
+      "bfs": 1857,
+      "dijkstra": 1861,
+      "astar": 1861,
+      "flood_fill": 1861
+     }
+    },
+    "2.0:True": {
+     "sha256": "8b7b70c8f7df727581f7c4091076b9e92bce6ee223f1e28bb5edb9ba905020d3",
+     "mms": {
+      "bfs": 1760,
+      "dijkstra": 1774,
+      "astar": 1774,
+      "flood_fill": 1774
+     }
+    },
+    "2.0:False": {
+     "sha256": "2fdf41e9e1c9f4e8bf0e537e9c2610a1b275bd97be5cd07760e62b5dd73835d1",
+     "mms": {
+      "bfs": 1806,
+      "dijkstra": 1816,
+      "astar": 1816,
+      "flood_fill": 1816
+     }
+    },
+    "3.0:True": {
+     "sha256": "3d82a57759f99282e6480c40688e07b0429b87c25b3df989a4c80d0bb59a4daf",
+     "mms": {
+      "bfs": 1707,
+      "dijkstra": 1721,
+      "astar": 1721,
+      "flood_fill": 1721
+     }
+    },
+    "3.0:False": {
+     "sha256": "92df3fd441ba2e44a98b7ae9a32c9e2179f303d40278eb344e0ff98453776027",
+     "mms": {
+      "bfs": 1755,
+      "dijkstra": 1771,
+      "astar": 1771,
+      "flood_fill": 1771
+     }
+    }
+   }
+  },
+  "seed0.num": {
+   "size": 16,
+   "walls": "0e0c0505050505060c050505060c050609020e0c0404070a0a0e0c05030804030c0208030a090609030a09060c0309060a080106090609050501060a0b0c060a0a09050105010505060c0209060a09020a0e0c0505050405030a080609030c030a0a09060c06080505000208060c010608030c020a0a0a0c060a0a0a0a08060a0a0c030b0a0a0a090208010309030b0a0b0a0c05030901040101060c050405030c0309060c0505020c0403090400040708060c030805060a0a0b0c05030b09060a0a0a0e080609020905020d0405060a0a0a0a0803090500050608060a0e09020a090309040507080609030a0a08050309050505010505030905050103090507",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "fb610d999c0f96a909f57880afb9c9c8de1faca39052f6032d7f69676f1ac336",
+     "mms": {
+      "bfs": 1938,
+      "dijkstra": 1963,
+      "astar": 1963,
+      "flood_fill": 1963
+     }
+    },
+    "1.0:False": {
+     "sha256": "205baa8ebdd16a40e79b13613acb7eacd54495a3b9fcae27cc945f4d909d605e",
+     "mms": {
+      "bfs": 1970,
+      "dijkstra": 1970,
+      "astar": 1970,
+      "flood_fill": 1970
+     }
+    },
+    "2.0:True": {
+     "sha256": "e21882656b477cb2df3ab3fb9324ef54a62f1131023087d01ff0db25ab88a4b2",
+     "mms": {
+      "bfs": 1928,
+      "dijkstra": 1953,
+      "astar": 1953,
+      "flood_fill": 1953
+     }
+    },
+    "2.0:False": {
+     "sha256": "bc8dd480bbe367c11f3142c0fff26e564c6f2e1f8aa7f710fe5880279c10476e",
+     "mms": {
+      "bfs": 1962,
+      "dijkstra": 1962,
+      "astar": 1962,
+      "flood_fill": 1962
+     }
+    },
+    "3.0:True": {
+     "sha256": "af1989dda845e91387f4706af09e65f187750c8837e51cb3ca7e31767e031155",
+     "mms": {
+      "bfs": 1918,
+      "dijkstra": 1943,
+      "astar": 1943,
+      "flood_fill": 1943
+     }
+    },
+    "3.0:False": {
+     "sha256": "8701e087a21692a34b527037d9eb1a9a53eae03e6fb305086529ce451a089cab",
+     "mms": {
+      "bfs": 1954,
+      "dijkstra": 1954,
+      "astar": 1954,
+      "flood_fill": 1954
+     }
+    }
+   }
+  },
+  "seed1.num": {
+   "size": 16,
+   "walls": "0e0d040505050405050505050504050609060b0c0505030c060c05060c01070a0e0904030c05040309020d01020c050308050105020c030c060b0c060b0904060a0d05060901060a0a0c030804070a0a0904060804060a0a09030c020905030a0c030a0a0a0b080105060a090504060a08060a0a0905020c04020a0c05030a0a0a090309070d02090308030905060a0a0a0c060c060d01040501060c060a0a0a090309030904060a0c070903090309020c04070c040209030a0c05050505060a0a09060a0a09040708030d05040609030b0c0309020e09060a0c060c030a0c060c030c060801060801020a09060a0a0a09050309010501010503090503090103",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "711e487513efcb08693ead8edcc8dcd58ddcd4c08e60392faec3debe71fd85c9",
+     "mms": {
+      "bfs": 1953,
+      "dijkstra": 1963,
+      "astar": 1963,
+      "flood_fill": 1963
+     }
+    },
+    "1.0:False": {
+     "sha256": "1640b8869ddb62ee70e064b03c067f64b949212e95f530337e292a1dcd64aaec",
+     "mms": {
+      "bfs": 1972,
+      "dijkstra": 1972,
+      "astar": 1972,
+      "flood_fill": 1972
+     }
+    },
+    "2.0:True": {
+     "sha256": "e28f150d17f8c6f5c0afbad49e00d274ff892073084e0873921adcd7f8459704",
+     "mms": {
+      "bfs": 1940,
+      "dijkstra": 1950,
+      "astar": 1950,
+      "flood_fill": 1950
+     }
+    },
+    "2.0:False": {
+     "sha256": "d93a9f046beb894dcf06619c7dfca09f7ab0125f00032a5a4a2a4073a55def98",
+     "mms": {
+      "bfs": 1961,
+      "dijkstra": 1961,
+      "astar": 1961,
+      "flood_fill": 1961
+     }
+    },
+    "3.0:True": {
+     "sha256": "2c563393c95984f783444656c283629532960d2735b7f9e31656fa5ca4f9fbca",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1937,
+      "astar": 1937,
+      "flood_fill": 1937
+     }
+    },
+    "3.0:False": {
+     "sha256": "4ab63d1ce1d85fd7fb1fe0aa55d5bd9a5abcd65e82e7af3556f56f8c373055a4",
+     "mms": {
+      "bfs": 1950,
+      "dijkstra": 1950,
+      "astar": 1950,
+      "flood_fill": 1950
+     }
+    }
+   }
+  },
+  "seed2.num": {
+   "size": 16,
+   "walls": "0e0c060c0505060c05050404060c05060a0a0a0904040209060e0a0a09030c0309030a0c030a080501030a08060c030e0d0609020c0308040504030a0a0a0c020c030c01030c020a0c030e08020a0b0a08060a0c060b0a0a090401030a09060a0a09030a0806080105020c0608060a0a0a0c05020a09020c060a0a0a0b0a09020a09060a0a0c02080308030a0c01060a090608030803090004030c030a0d030a0e0a0a0e0905060b09070a0c010504030a09030904060805060c03080505020e080504050308020c020a0c030c05030a0a0e09040503090308030805030d050209020c020d050505010609050505060a0d0103090505050505030d0505050103",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "5106697d9588c826aeb8f46a85c0276c7908e8e6da1126e2dd0793be9b775f2e",
+     "mms": {
+      "bfs": 1926,
+      "dijkstra": 1949,
+      "astar": 1949,
+      "flood_fill": 1949
+     }
+    },
+    "1.0:False": {
+     "sha256": "cf7ffd3607c50fd6792b61dcd3ebb1a444f5f22fda15a1ac37fe6f9bd460a34b",
+     "mms": {
+      "bfs": 1963,
+      "dijkstra": 1963,
+      "astar": 1963,
+      "flood_fill": 1963
+     }
+    },
+    "2.0:True": {
+     "sha256": "9be9de24dfb0e71b3121e35e957942701b743a3b9d8644e62e937276a499bf60",
+     "mms": {
+      "bfs": 1912,
+      "dijkstra": 1933,
+      "astar": 1933,
+      "flood_fill": 1933
+     }
+    },
+    "2.0:False": {
+     "sha256": "891102fa78f03c44d678ab49eedfcbdb02d87735b8b1659936c997860a94df06",
+     "mms": {
+      "bfs": 1951,
+      "dijkstra": 1951,
+      "astar": 1951,
+      "flood_fill": 1951
+     }
+    },
+    "3.0:True": {
+     "sha256": "4a0c2660183b8ee59bc7ae84f0dcb5e501fd2917ed755c3b1b6168d9b2e17b31",
+     "mms": {
+      "bfs": 1898,
+      "dijkstra": 1917,
+      "astar": 1917,
+      "flood_fill": 1917
+     }
+    },
+    "3.0:False": {
+     "sha256": "4e3bb1be5e1f44c3d24d797d6ba3c7994dc59baa9ba6ccc2c57d877bdaf5b2b4",
+     "mms": {
+      "bfs": 1939,
+      "dijkstra": 1939,
+      "astar": 1939,
+      "flood_fill": 1939
+     }
+    }
+   }
+  },
+  "seed2026.num": {
+   "size": 16,
+   "walls": "0e0d050505050405060c0504060c05060905040505060a0d0208070a0a0a0d030c060a0c050209060a0b0c030a0905060a090309050005030a0c030d020c05020a0c060c050104070a0a0c0401030d0209030a09040609060a080309060c060b0c0609040209040101000507090209060a09050308070a0c0400070c0609060a0805060e0a0e0a0903080503090608020a0c030a0a090005040105060d01030a0b0a0c0101070904020c0609060c060a0c020b0c050405030903090709030a0a0a0805030c020c060c060c050505030a08030d050209030903080105060d060a09050505030c0405070905060a0c030a0d050505050309050505050103090503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "f63a2d34dcee36bf94328932cde914846e309a6eb4c66eae9a93283a42220f12",
+     "mms": {
+      "bfs": 1940,
+      "dijkstra": 1965,
+      "astar": 1965,
+      "flood_fill": 1965
+     }
+    },
+    "1.0:False": {
+     "sha256": "1e1f2d251f3b8f5671691697fb2aea78e125e66244dc7b901d5bec4a3fecaf72",
+     "mms": {
+      "bfs": 1974,
+      "dijkstra": 1974,
+      "astar": 1974,
+      "flood_fill": 1974
+     }
+    },
+    "2.0:True": {
+     "sha256": "c363be610941564f508da8354d90878aadfe6f9f36b5e0a7a2a4af9a2492163b",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1954,
+      "astar": 1954,
+      "flood_fill": 1954
+     }
+    },
+    "2.0:False": {
+     "sha256": "df9dd5fb8278ec9ed3b5a347d5dfcde80562350a0bc8f819b8f68f983b63c590",
+     "mms": {
+      "bfs": 1965,
+      "dijkstra": 1965,
+      "astar": 1965,
+      "flood_fill": 1965
+     }
+    },
+    "3.0:True": {
+     "sha256": "7044dc90ab4043a3541b984458d3ba4fa93fa66dfe276b79b27c8f7ee4ee3a4c",
+     "mms": {
+      "bfs": 1914,
+      "dijkstra": 1943,
+      "astar": 1943,
+      "flood_fill": 1943
+     }
+    },
+    "3.0:False": {
+     "sha256": "5a7faea1cceab9f76b1314bac57848958c70444b44db47d93b610528879bd5bc",
+     "mms": {
+      "bfs": 1956,
+      "dijkstra": 1956,
+      "astar": 1956,
+      "flood_fill": 1956
+     }
+    }
+   }
+  },
+  "seed2616.num": {
+   "size": 16,
+   "walls": "0e0c070c04060c0405060c040505060e0a0905020a0b0a0a0e0a0b0a0d060902090505020805030a0a0905030c01070a0c060c0308070c03080405060a0c05030b0a09050105030c030a0e0a0a0a0c060c030c050405060a0e0a09020a09030a0806080501060801010006090104070a0b0801050401020c060a0a0c060a0c030c01060c030c0001030a0a0a0903090608060a0a0e0a09050500030b0c05060a0a0a0a0a0a0904060c01060c030c020a0b0a0b0900050309030c0309060a0b0a0c030c05030c050505020c050101060a08060a0c04020c060c030905060e09030a0a09020a0b0a080105070c030905060b090503090503090505050105050503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "602e3ded6d2ad1d1aaf62c5390b5c5bddec96af04ba7d4bfba1e0f3d00a6861f",
+     "mms": {
+      "bfs": 1853,
+      "dijkstra": 1853,
+      "astar": 1853,
+      "flood_fill": 1853
+     }
+    },
+    "1.0:False": {
+     "sha256": "e879b27248b8c9f8d2f5d87840eb1d6828eb32930c96b7c001caa2c537218dc0",
+     "mms": {
+      "bfs": 1876,
+      "dijkstra": 1876,
+      "astar": 1876,
+      "flood_fill": 1876
+     }
+    },
+    "2.0:True": {
+     "sha256": "753527bcd488c2801a201a96a9b011b35eb3f9ce7f1502a0c958080b2a2aea46",
+     "mms": {
+      "bfs": 1806,
+      "dijkstra": 1806,
+      "astar": 1806,
+      "flood_fill": 1806
+     }
+    },
+    "2.0:False": {
+     "sha256": "834dd3d2295fd5d2fc16423e77b9c9f40ab24164a3a54167d4f924faea96c4c0",
+     "mms": {
+      "bfs": 1831,
+      "dijkstra": 1831,
+      "astar": 1831,
+      "flood_fill": 1831
+     }
+    },
+    "3.0:True": {
+     "sha256": "de6b01ac0425b256787c719df911d69ce45b28aa14295ed67e35c7f6fdaa458e",
+     "mms": {
+      "bfs": 1759,
+      "dijkstra": 1759,
+      "astar": 1759,
+      "flood_fill": 1759
+     }
+    },
+    "3.0:False": {
+     "sha256": "7255c6b0b2aadc0d59f47c83647755435a9651db6c217d469379ab9bf14984e7",
+     "mms": {
+      "bfs": 1786,
+      "dijkstra": 1786,
+      "astar": 1786,
+      "flood_fill": 1786
+     }
+    }
+   }
+  },
+  "seed42.num": {
+   "size": 16,
+   "walls": "0e0c050505070c0504060d05060c04070a0805050405030c03090506090309060a09050501050609060c06090505050209060e0c060c030c010308060c060c030e0a090309030c030c04030a0a09030e0a0905050405030c030a0d01010505020804050501060c0105020c050504070a0a09060d05030a0c060a0805060905030b0c020c060c0208030800060905060e0c0308020903080105020a080404030a0a0d0309060e0a0c05030b0a0a0a0d02080405060a0a0a0805060c030a0a0c020a0a0e0a0a0a09010608030e0a09030a08030a090308070c03080608030c05030a0d0104060a0c030c030a09070a0d0609050503090309050107090505010503",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "06881b31494d38dea3842b88894ba941eb4f851cfa950f63ddfe7ef7bc8088f8",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1946,
+      "astar": 1946,
+      "flood_fill": 1946
+     }
+    },
+    "1.0:False": {
+     "sha256": "240fae3f5dd225c6f0b5ff85cbf933e4de12228dec77eb78879969ac04f7d00b",
+     "mms": {
+      "bfs": 1955,
+      "dijkstra": 1957,
+      "astar": 1957,
+      "flood_fill": 1957
+     }
+    },
+    "2.0:True": {
+     "sha256": "a6fe8d3c2e6af9f90effb5eb279ae40e2b9892c8c699482107e5a91bfe340447",
+     "mms": {
+      "bfs": 1907,
+      "dijkstra": 1926,
+      "astar": 1926,
+      "flood_fill": 1926
+     }
+    },
+    "2.0:False": {
+     "sha256": "387802260a27c1585e7707396775f9a3f93d823ebe4ab58c077d229da99b9e2b",
+     "mms": {
+      "bfs": 1937,
+      "dijkstra": 1943,
+      "astar": 1943,
+      "flood_fill": 1943
+     }
+    },
+    "3.0:True": {
+     "sha256": "1a33336b64d909875625b48e7c6ea3579f68e47a9e2120e78ca1e1feda458192",
+     "mms": {
+      "bfs": 1887,
+      "dijkstra": 1906,
+      "astar": 1906,
+      "flood_fill": 1906
+     }
+    },
+    "3.0:False": {
+     "sha256": "204f18b6c10b0dfe0dc23d77e9ffd9ce919ae97ccb621d76aeb56a53fad30b5b",
+     "mms": {
+      "bfs": 1919,
+      "dijkstra": 1929,
+      "astar": 1929,
+      "flood_fill": 1929
+     }
+    }
+   }
+  },
+  "seed7.num": {
+   "size": 16,
+   "walls": "0e0d0405060c050504060c04070c05060905030c0309060e0a09030b0c01070a0c060e090405010001050505020c05020a0a09060905060a0e0c050608030e0a0a0905020d060a090309060a0a0d020a08060d0104030905060c01000104030a0a0905060a0c0405010005020e0805030905060801030a0c060a0c030a0a0c060c0609020d040208030a0a0d0101030a0a0906080403090104030a0c05060c020a0c030a0a0c05060905020a0e09020a0a0a0c0101020c030c05010101070a0a0a09020c060a08050105070c060c030a0905010309020b0c0505050309030e0a0e0c0505060805030c050505070c010309010507090105050105050505010507",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "cd3901109044dc6421e64467667e075a6e44e9111b8ffea621c7cce1eb230857",
+     "mms": {
+      "bfs": 1939,
+      "dijkstra": 1948,
+      "astar": 1948,
+      "flood_fill": 1948
+     }
+    },
+    "1.0:False": {
+     "sha256": "ee7a01349049a7fea67e47d2befbb784326cb8bf0847cc3348fbba2223d35c59",
+     "mms": {
+      "bfs": 1959,
+      "dijkstra": 1959,
+      "astar": 1959,
+      "flood_fill": 1959
+     }
+    },
+    "2.0:True": {
+     "sha256": "71934a97f7df08866c5c41534122aa5dfb7addc3e3c75861d2ef66753b72dd38",
+     "mms": {
+      "bfs": 1921,
+      "dijkstra": 1932,
+      "astar": 1932,
+      "flood_fill": 1930
+     }
+    },
+    "2.0:False": {
+     "sha256": "7112aaf22636e7d53e706012e15aefa838c0afb8cc926c91568c5eb1eb180ee0",
+     "mms": {
+      "bfs": 1943,
+      "dijkstra": 1945,
+      "astar": 1945,
+      "flood_fill": 1945
+     }
+    },
+    "3.0:True": {
+     "sha256": "3552acca5676844a3292e6bf8bfd29f8cc6a6a2c1160c7471946a09ee00bd034",
+     "mms": {
+      "bfs": 1903,
+      "dijkstra": 1918,
+      "astar": 1918,
+      "flood_fill": 1912
+     }
+    },
+    "3.0:False": {
+     "sha256": "0ba7440ac5695cbec0a8833f579d8a3fa6c4f112b00704a86156a010367d70bb",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1933,
+      "astar": 1933,
+      "flood_fill": 1933
+     }
+    }
+   }
+  },
+  "seed99999.num": {
+   "size": 16,
+   "walls": "0e0d060c05050504060c060d04060c0609060a0a0e0c0503090308060a0a0a0a0e0a08030a09060c050402090309030a0a0a0905020c0308050308060c060c030a08060e0a08060a0c050309020a090608020a0901030902080505060801070a0a0a09060c05040001060e0a090504030b0a0c030a0c0208060803090505030e0c030804030a0a09030805050504050209060a0a0c010104040104050500070a0c03090309060e0a0b0c030c060a0c0308050504060902090501070a08030a0e0a0c05020a0c030e0c05050208060a0a09030e0a0a0a0d020905060a0a0a08020c05030a0a0805020d060a080309020a09050503090105010503090105070903",
+   "ieee": {
+    "standard": "Classic IEEE (16×16)",
+    "is_half_size": false,
+    "compliant": true,
+    "score_pct": 100,
+    "passed_count": 4,
+    "total_checks": 4,
+    "entrances": 1,
+    "checks": [
+     {
+      "rule": "Dimensions Classic (16×16)",
+      "passed": true,
+      "detail": "16×16"
+     },
+     {
+      "rule": "Départ fermé sur 3 côtés",
+      "passed": true,
+      "detail": "3 murs"
+     },
+     {
+      "rule": "1 seule entrée au centre",
+      "passed": true,
+      "detail": "1 entrée(s)"
+     },
+     {
+      "rule": "Points de treillis & bordures",
+      "passed": true,
+      "detail": "OK"
+     }
+    ]
+   },
+   "runs": {
+    "1.0:True": {
+     "sha256": "bbee36923d113781ac4479b56eb9706de3a43ed6051b558ff6748f51b5459b19",
+     "mms": {
+      "bfs": 1941,
+      "dijkstra": 1953,
+      "astar": 1953,
+      "flood_fill": 1953
+     }
+    },
+    "1.0:False": {
+     "sha256": "2913847e950c73be36d9b8fb0dea35c500ace4176acf7c1b92b70d66ce9d6e47",
+     "mms": {
+      "bfs": 1968,
+      "dijkstra": 1968,
+      "astar": 1968,
+      "flood_fill": 1968
+     }
+    },
+    "2.0:True": {
+     "sha256": "09b7fc886740737bc7cdb2dc229ff0e52ab7ed7a640b31d24a13aa36f9345873",
+     "mms": {
+      "bfs": 1927,
+      "dijkstra": 1939,
+      "astar": 1939,
+      "flood_fill": 1939
+     }
+    },
+    "2.0:False": {
+     "sha256": "0298c172c7f3b6039cbc34d69ff8b114974ddf69ecbb3d6d91e778402663fd49",
+     "mms": {
+      "bfs": 1956,
+      "dijkstra": 1956,
+      "astar": 1956,
+      "flood_fill": 1956
+     }
+    },
+    "3.0:True": {
+     "sha256": "7b82fa822587283dcd15fa61d58c3705dfbbfeef78040a0e9fb470b930c68363",
+     "mms": {
+      "bfs": 1913,
+      "dijkstra": 1925,
+      "astar": 1925,
+      "flood_fill": 1925
+     }
+    },
+    "3.0:False": {
+     "sha256": "a2e812a3d8db2453b4d5925ffea3d14cdf651e26a56d3f9a2677eb836a983e73",
+     "mms": {
+      "bfs": 1944,
+      "dijkstra": 1944,
+      "astar": 1944,
+      "flood_fill": 1944
+     }
+    }
+   }
+  }
+ }
+}

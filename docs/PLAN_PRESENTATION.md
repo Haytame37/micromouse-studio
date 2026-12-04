@@ -120,18 +120,30 @@ partie coûts de la v12c (remplacée par l'assemblage 3D et la slide 9).
 
 ## 4. Simulation : intégrée dans Micromouse Studio ✅
 
-Le moteur Python de l'équipe (`final-project/micromouse-app`, FastAPI + React) a été porté en TypeScript dans le
-Studio : plus de serveur à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe de la présentation.
+L'application de simulation réalisée par un membre de l'équipe (`final-project/micromouse-app` : FastAPI + OpenCV
++ React, pipeline en 3 étapes) est intégrée dans le Studio, **avec toutes ses fonctionnalités** : plus de serveur
+ni de Docker à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe de la présentation.
 
-- Moteur : `src/core/grid.ts` (grille, formats .txt / .num de mms, règles) et `src/core/solvers.ts` (main gauche /
-  droite, floodfill, exploration complète ; BFS, Dijkstra, A* ; chrono et score APEC). Tests : `tests/sim.test.ts`.
-- Interface : `src/sim/` (`mountSimulation(container, maze)`), bouton **Simulateur** et touche **S**.
-- Corrections par rapport au prototype : le paramètre « runs » rejouait 5 fois la même exploration (maintenant :
-  exploration aller-retour puis speed run, comme en compétition) ; le temps max se mesurait sur l'animation
-  (maintenant : temps simulé du robot) ; le « score MMS /2000 » n'existe dans aucun règlement (remplacé par la règle
-  APEC du diaporama) ; ajout du suivi de mur, absent du prototype.
-- Reste dans l'outil Python : la **conversion d'une photo** de labyrinthe (OpenCV). Exporter le .txt, puis
-  « Importer… » dans le simulateur.
+- **Son moteur, porté fonction par fonction** : `src/core/analyze.ts` (4 algorithmes BFS, Dijkstra pondéré, A*
+  pondéré virages, Flood Fill IEEE ; exploration ON / OFF ; Score MMS /2000 ; contrôle IEEE et Half-Size) et
+  `src/core/imageMaze.ts` (conversion d'une photo en grille : Otsu, contour, perspective, détection 16 / 32).
+  Mêmes résultats que l'original, vérifiés automatiquement : 132 analyses comparées au moteur Python
+  (`tests/analyze.test.ts`) et 27 conversions d'images identiques sur ses images d'exemple.
+- **Son interface** : les 3 étapes (Import & Validation IEEE, Labyrinthe 3D Interactif, Dashboard & KPIs), la zone
+  d'import par glisser-déposer, l'image de contrôle des murs, Runs (1–5) et Temps max (s) avec enchaînement sur le
+  Fast Run, les jauges, la carte « Plus court vs Plus rapide », les barres par algorithme, ses couleurs (Open Colors)
+  et ses exports (.num, .txt, CSV « 2 modes inclus »). Seul le thème suit celui du Studio.
+- **Ajouts du Studio**, à côté de son moteur (touche M) : une « course chronométrée » avec suivi de mur (main gauche /
+  droite), floodfill avec numéros au sol, exploration complète, temps simulés de notre robot et score APEC, plus le
+  générateur de labyrinthes de compétition. Les deux scores se complètent : le Score MMS reprend la logique du
+  simulateur mms (coût du meilleur run + 1/10 de l'exploration), le score APEC celle du règlement américain cité
+  dans le diaporama.
+- **À dire à l'oral (partie C)** : le pipeline et le moteur IEEE sont le travail de notre camarade ; montrer
+  l'étape 1 (photo → grille → règles IEEE) puis le tableau de bord. Hypothèses (de sa spécification) : capteurs
+  parfaits, pas d'inertie ni de glissement, extension 32 × 32 en plus du 16 × 16.
+- Crédit : son nom s'affiche dans le simulateur et le README dès qu'il est renseigné dans `src/sim/credits.ts`.
+  L'idéal : qu'il pousse lui-même son application d'origine dans le dépôt (dossier à part, par une pull request),
+  pour que l'historique GitHub montre son travail.
 
 ## 5. Planning
 

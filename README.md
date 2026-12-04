@@ -11,16 +11,18 @@ et du labyrinthe avec leur coût, et simulateur des algorithmes d'exploration.
   arrêt, projette tes slides sur le mur en face de lui (plein écran net ou projection 3D, plusieurs slides par mur).
 - **Assemblage en direct et coûts** : le robot puis le labyrinthe se construisent composant par composant, avec le
   prix de chacun et le total qui monte (nomenclature modifiable, devise au choix).
-- **Simulateur** : la souris explore le labyrinthe à l'aveugle (suivi de mur, floodfill, exploration complète),
-  revient au départ puis fait son speed run (BFS, Dijkstra ou A* avec coût des virages). Chrono, score de
-  compétition (APEC), carte mentale au sol (murs découverts, numéros du floodfill), comparaison des algorithmes,
-  vrais labyrinthes de compétition (UK, All America, Japon 32 × 32), import / export au format du simulateur mms.
-  Accessible depuis l'écran principal ou **en pleine présentation (touche S)**, sur le même labyrinthe.
+- **Simulateur**, construit sur l'application de simulation d'un membre de l'équipe (voir [Crédits](#crédits)) :
+  pipeline en 3 étapes (import et validation IEEE → labyrinthe 3D → tableau de bord). **Conversion d'une photo de
+  labyrinthe** en grille, 4 algorithmes (BFS, Dijkstra pondéré, A* pondéré virages, Flood Fill IEEE) avec exploration
+  ON / OFF, Runs et Temps max, **Score MMS /2000**, jauges et comparatif. En plus, une **course chronométrée** :
+  suivi de mur, floodfill, exploration complète, temps simulés du robot et score APEC. Vrais labyrinthes de
+  compétition (UK, All America, Japon 32 × 32), import / export au format du simulateur mms. Accessible depuis
+  l'écran principal ou **en pleine présentation (touche S)**, sur le même labyrinthe.
 - **Animations des slides** : transitions variées et révélation du contenu bloc par bloc, détectée automatiquement
   sur l'image (aucun réglage à refaire quand les slides changent).
 - **Sans code et hors-ligne** : tout se règle dans l'interface, tout est sauvegardé dans le navigateur ; aucune
   requête réseau une fois installé.
-- **Qualité** : logique testée (82 tests unitaires), CI GitHub Actions, typage strict.
+- **Qualité** : logique testée (91 tests unitaires), CI GitHub Actions, typage strict.
 
 ## Feuille de route
 
@@ -29,7 +31,7 @@ et du labyrinthe avec leur coût, et simulateur des algorithmes d'exploration.
 - [x] Animations des slides et révélation bloc par bloc
 - [x] Simulateur : exploration à l'aveugle, speed run, chrono et score, comparaison des algorithmes
 - [x] Labyrinthes de compétition : import / export .txt et .num (simulateur mms), contrôle des règles
-- [ ] Conversion d'une photo de labyrinthe en grille (aujourd'hui : outil Python OpenCV de l'équipe, puis import du .txt)
+- [x] Conversion d'une photo de labyrinthe en grille (convertisseur de l'équipe, porté dans le navigateur)
 - [ ] Éditeur de labyrinthes (dessin des murs)
 - [ ] Diagonales et virages lissés dans le speed run
 
@@ -131,33 +133,54 @@ quand tu veux) :
 
 ## Simulateur
 
-Bouton **Simulateur** de l'écran principal (URL `#/sim`), ou touche **S** pendant la présentation.
+Bouton **Simulateur** de l'écran principal (URL `#/sim`), ou touche **S** pendant la présentation. Il reprend le
+pipeline en 3 étapes de l'application de simulation de l'équipe :
 
-1. **Exploration à l'aveugle** : la souris ne connaît que le bord. *Main gauche / droite* : longe toujours le même
-   mur (échoue quand le but est une « île », comme en compétition). *Floodfill* : numérote les cases jusqu'au but en
-   supposant ouverts les murs inconnus, avance vers le plus petit numéro, recalcule à chaque mur découvert, puis revient
-   au départ en continuant d'apprendre. *Exploration complète* : visite toutes les cases avant de courir.
-2. **Speed run** sur la carte apprise : *BFS* (moins de cases), *Dijkstra* et *A\** (cases + virages ; même chemin,
-   A* développe moins d'états).
-3. **Score** = temps du run + temps passé à explorer ÷ 30 (règle APEC). Le temps vient d'un modèle de notre robot
-   (0,5 m/s en exploration, 1,5 m/s et 2 m/s² en ligne droite, virages à 0,5 m/s), réglable dans « Hypothèses du
-   robot ». Capteurs parfaits et pas de glissement : la simulation est optimiste.
+1. **Import & Validation IEEE** : glisse une **photo** (.png, .jpg) ou un labyrinthe (.num, .txt), ou choisis un
+   labyrinthe dans la liste. Une photo est convertie en grille (seuil d'Otsu, plus grand contour, redressement de
+   perspective, détection automatique 16 × 16 / 32 × 32) avec une image de contrôle des murs détectés. Contrôle des
+   règles IEEE (dimensions, départ fermé sur 3 côtés, entrée du but, poteaux et bordures), export .num / .txt (mms),
+   pénalité des virages 90° (standard 2×, élevée 3×, faible 1×).
+2. **Labyrinthe 3D interactif**, deux moteurs au choix (touche **M**) :
+   - **Moteur IEEE · Score MMS** (moteur de l'équipe) : *BFS* (plus court chemin), *Dijkstra pondéré* et *A\*
+     pondéré virages* (pas + virages, avec ou sans heuristique), *Flood Fill (IEEE)*. **Exploration ON** : la souris
+     part à l'aveugle (BFS en ligne ou Flood Fill), aller-retour, puis Fast Run sur les cases explorées ;
+     **OFF** : connaissance totale. **Runs (1–5)** et **Temps max (s)** : la limite atteinte déclenche
+     automatiquement le Fast Run (ou « Temps max atteint » si le centre n'a pas été trouvé).
+     **Score MMS** = max(0, 2000 − (coût du Best Run + 0,1 × pas d'exploration)), inspiré du score du simulateur mms.
+   - **Course chronométrée · APEC** (extension du Studio) : *main gauche / droite* (échoue quand le but est une
+     « île », comme en compétition), *floodfill* (numéros au sol recalculés à chaque mur découvert), *exploration
+     complète* ; speed run *BFS*, *Dijkstra* ou *A\**. Score = temps du run + temps d'exploration ÷ 30 (règle APEC),
+     avec un modèle de notre robot (0,5 m/s en exploration, 1,5 m/s et 2 m/s² en ligne droite, virages à 0,5 m/s)
+     réglable dans « Hypothèses du robot ». Capteurs parfaits et pas de glissement : la simulation est optimiste.
+3. **Dashboard & KPIs** : conformité IEEE, efficacité du speed run, couverture de l'exploration, plus court vs plus
+   rapide, et pour chaque algorithme Score MMS, pas totaux, virages 90°, Best Run ; export CSV (2 modes inclus).
 
-| Touche | Action |
-|---|---|
-| Espace | Lecture / pause |
-| ← / → | Étape précédente / suivante |
-| Début / Fin | Recommencer / aller à la fin |
-| + / − | Vitesse de lecture (×1 à ×20) |
-| 1 à 4 | Main gauche, main droite, floodfill, exploration complète |
-| V | Caméra : ensemble → dessus → suivre le robot |
-| C | Tableau comparatif (export CSV) |
-| Échap | Fermer |
+| Touche (étape 2) | Moteur IEEE · Score MMS | Course chronométrée · APEC |
+|---|---|---|
+| Espace | Lecture / pause | Lecture / pause |
+| → | +1 pas | Étape suivante (← : précédente) |
+| Début | Retour au début | Recommencer (Fin : aller à la fin) |
+| + / − | Vitesse 1× à 10× | Vitesse ×1 à ×20 |
+| 1 à 4 | BFS, Dijkstra, A*, Flood Fill | Main gauche, main droite, floodfill, exploration complète |
+| C | Ouvrir le Dashboard KPIs | Tableau comparatif (export CSV) |
+| M | Changer de moteur | Changer de moteur |
+| V | Caméra : ensemble → dessus → suivre | idem |
+| Échap | Fermer | Fermer |
 
 Le générateur produit des labyrinthes **de compétition** : un seul accès au but, un mur sur chaque poteau, des
 boucles (le plus court n'est pas toujours le plus rapide) et des murs du but qui ne touchent rien (les suiveurs de
-mur échouent). Le moteur de simulation est la version TypeScript du moteur Python de l'équipe
-(`src/core/solvers.ts`), testée sur 13 labyrinthes de compétition réels.
+mur échouent).
+
+### Crédits
+
+Le moteur IEEE (`src/core/analyze.ts`), la conversion d'images (`src/core/imageMaze.ts`), la lecture Runs / Temps
+max (`src/sim/teamPlayback.ts`) et le tableau de bord (`src/sim/teamUi.ts`) sont le port, fonction par fonction, de
+l'application de simulation réalisée par un membre de l'équipe (FastAPI + OpenCV + React). Le port donne
+exactement les mêmes résultats que l'original : `tests/analyze.test.ts` compare 132 analyses (22 labyrinthes,
+3 pénalités, 2 modes) à celles du moteur Python, et la conversion d'images donne les mêmes grilles sur ses
+9 images d'exemple. La course chronométrée (`src/core/solvers.ts`) est une extension écrite pour le Studio.
+Nom de l'auteur : `src/sim/credits.ts`.
 
 ## Conseils pour la salle
 
@@ -178,8 +201,9 @@ mur échouent). Le moteur de simulation est la version TypeScript du moteur Pyth
 
 ```
 src/core/     logique pure testée sous Node (labyrinthe, répartition, navigation, validation,
-              grille et formats mms, algorithmes de simulation, chrono et score)
-src/sim/      simulateur (interface, vue 3D, labyrinthes de compétition)
+              grille et formats mms, moteur IEEE et conversion d'images de l'équipe, course chronométrée)
+src/sim/      simulateur (étapes, moteur IEEE de l'équipe, course chronométrée, vue 3D, tableau de bord,
+              labyrinthes de compétition)
 src/storage/  IndexedDB, bibliothèque d'assets, imports (images, PDF via pdfjs local, démo)
 src/config/   écran de configuration (bibliothèque, plan, paramètres, aperçu 2D, styles)
 src/play/     présentation 3D (moteur, monde, textures, robot, panneaux, caméra, effets, HUD, timeline, perf)
