@@ -9,7 +9,7 @@ import { gHas, type Grid } from '../src/core/grid.ts';
 import { generateMaze } from '../src/core/maze.ts';
 import {
   approxPolyDP, contourArea, convertGrayImage, detectGridSize, externalContours, gaussianBlur3, otsuThreshold,
-  perspectiveTransform, warpPerspective, type GrayImage,
+  perspectiveTransform, pngGamma, pngRgbaToGray, rgbaToGray, warpPerspective, type GrayImage,
 } from '../src/core/imageMaze.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/moteur-equipe.json', import.meta.url), 'utf8'));
@@ -95,4 +95,18 @@ test('photo prise de biais : la perspective est corrigée', () => {
   assert.equal(r.size, 16);
   assert.equal(diff(r.grid, g), 0);
   assert.equal(detectGridSize({ width: 1024, height: 1024, data: new Uint8Array(1024 * 1024) }), 16);
+});
+
+test('niveaux de gris comme cv2.imread : libpng (gamma) pour un PNG, cvtColor sinon', () => {
+  const chunk = (type: string, data: number[]) => [0, 0, 0, data.length, ...[...type].map((c) => c.charCodeAt(0)), ...data, 0, 0, 0, 0];
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  const ihdr = chunk('IHDR', new Array(13).fill(0));
+  assert.equal(pngGamma(Uint8Array.from([...sig, ...ihdr, ...chunk('sRGB', [0]), ...chunk('IDAT', [])])), 45455);
+  assert.equal(pngGamma(Uint8Array.from([...sig, ...ihdr, ...chunk('gAMA', [0, 1, 134, 160]), ...chunk('IDAT', [])])), 100000);
+  assert.equal(pngGamma(Uint8Array.from([...sig, ...ihdr, ...chunk('IDAT', [])])), 0);
+  assert.equal(pngGamma(Uint8Array.from([255, 216, 255, 224, 0, 0, 0, 0])), null);
+  const px = Uint8Array.from([255, 0, 0, 255, 90, 90, 90, 255]);
+  assert.deepEqual([...pngRgbaToGray(px, 2, 1, 45455).data], [147, 90]); // rouge : calcul en lumière linéaire
+  assert.deepEqual([...pngRgbaToGray(px, 2, 1, 0).data], [76, 90]); // sans gamma : somme tronquée
+  assert.deepEqual([...rgbaToGray(px, 2, 1).data], [76, 90]);
 });

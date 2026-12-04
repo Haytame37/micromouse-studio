@@ -22,7 +22,7 @@ et du labyrinthe avec leur coût, et simulateur des algorithmes d'exploration.
   sur l'image (aucun réglage à refaire quand les slides changent).
 - **Sans code et hors-ligne** : tout se règle dans l'interface, tout est sauvegardé dans le navigateur ; aucune
   requête réseau une fois installé.
-- **Qualité** : logique testée (91 tests unitaires), CI GitHub Actions, typage strict.
+- **Qualité** : logique testée (92 tests unitaires), CI GitHub Actions, typage strict.
 
 ## Feuille de route
 
@@ -179,7 +179,7 @@ max (`src/sim/teamPlayback.ts`) et le tableau de bord (`src/sim/teamUi.ts`) sont
 l'application de simulation réalisée par un membre de l'équipe (FastAPI + OpenCV + React). Le port donne
 exactement les mêmes résultats que l'original : `tests/analyze.test.ts` compare 132 analyses (22 labyrinthes,
 3 pénalités, 2 modes) à celles du moteur Python, et la conversion d'images donne les mêmes grilles sur ses
-9 images d'exemple. La course chronométrée (`src/core/solvers.ts`) est une extension écrite pour le Studio.
+9 images d'exemple, y compris décodées par le navigateur. La course chronométrée (`src/core/solvers.ts`) est une extension écrite pour le Studio.
 Nom de l'auteur : `src/sim/credits.ts`.
 
 ## Conseils pour la salle

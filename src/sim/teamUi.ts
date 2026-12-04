@@ -4,7 +4,7 @@
 
 import { parseMazeFile, toNum, type Grid } from '../core/grid.ts';
 import { benchmarkCsv, checkIeee2020Compliance, evaluateAll, teamTxt, type Benchmark, type Evaluation, type IeeeReport } from '../core/analyze.ts';
-import { convertGrayImage, rgbaToGray, type GrayImage, type ImageConversion } from '../core/imageMaze.ts';
+import { convertGrayImage, pngGamma, pngRgbaToGray, rgbaToGray, type GrayImage, type ImageConversion } from '../core/imageMaze.ts';
 import { download, el, svg } from './dom.ts';
 import { dashboardKpis } from './teamPlayback.ts';
 import { simCredit } from './credits.ts';
@@ -46,7 +46,7 @@ export function analyze(grid: Grid, name: string, turnCost: number, debug: HTMLC
   };
 }
 
-/** Décode une image avec le navigateur, en niveaux de gris comme cv2.IMREAD_GRAYSCALE. */
+/** Décode une image avec le navigateur, en niveaux de gris comme cv2.imread(…, IMREAD_GRAYSCALE). */
 export async function decodeImage(file: Blob): Promise<GrayImage> {
   let bmp: ImageBitmap;
   try {
@@ -61,7 +61,9 @@ export async function decodeImage(file: Blob): Promise<GrayImage> {
   ctx.drawImage(bmp, 0, 0);
   bmp.close();
   const img = ctx.getImageData(0, 0, c.width, c.height);
-  return rgbaToGray(img.data, c.width, c.height);
+  // même conversion en gris qu'OpenCV : celle de libpng pour un PNG, celle de cvtColor sinon
+  const gamma = pngGamma(new Uint8Array(await file.arrayBuffer()));
+  return gamma === null ? rgbaToGray(img.data, c.width, c.height) : pngRgbaToGray(img.data, c.width, c.height, gamma);
 }
 
 /** Image de contrôle de l'original : photo redressée en gris, murs détectés tracés en vert. */

@@ -80,7 +80,8 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
    Douglas-Peucker, perspective), de sa lecture Runs / Temps max (`src/sim/teamPlayback.ts`) et de son interface en
    3 étapes avec tableau de bord (`src/sim/teamUi.ts`). 🧪 Parité exacte avec le Python : 132 analyses
    (`tests/analyze.test.ts`, fixture `tests/fixtures/moteur-equipe.json`) et 27 / 27 conversions de ses images
-   d'exemple ; `tests/imageMaze.test.ts` (photos de face et de biais, 16 et 32) ; Playwright 1280 et 1600 px,
+   d'exemple (9 / 9 aussi après décodage par le navigateur : gris calculé comme libpng, gamma compris) ;
+   `tests/imageMaze.test.ts` (photos de face et de biais, 16 et 32) ; Playwright 1280 et 1600 px,
    import photo, touche S, M, C : 0 erreur console.
 
 ## Mesures (navigateur headless, GPU AMD Radeon Vega 8 intégré, 1920 × 1080, DPR 1, 25 slides)

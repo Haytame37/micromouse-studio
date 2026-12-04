@@ -29,10 +29,56 @@ export interface ImageConversion {
 
 const WARP = 1024;
 
-/** Gris OpenCV (BGR2GRAY) à partir de RGBA : Y = 0,299 R + 0,587 G + 0,114 B, arrondi en virgule fixe. */
+/** Gris OpenCV (BGR2GRAY, utilisé pour le BMP) à partir de RGBA : Y = 0,299 R + 0,587 G + 0,114 B, en virgule fixe. */
 export function rgbaToGray(rgba: Uint8Array | Uint8ClampedArray, width: number, height: number): GrayImage {
   const data = new Uint8Array(width * height);
   for (let i = 0, p = 0; i < data.length; i++, p += 4) data[i] = (rgba[p] * 4899 + rgba[p + 1] * 9617 + rgba[p + 2] * 1868 + 8192) >> 14;
+  return { width, height, data };
+}
+
+/**
+ * Gamma déclaré par un fichier PNG (chunk gAMA, ×100 000 ; sRGB = 45 455), 0 s'il n'en déclare pas,
+ * null si les octets ne sont pas un PNG.
+ */
+export function pngGamma(bytes: Uint8Array): number | null {
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (bytes.length < 8 || sig.some((v, i) => bytes[i] !== v)) return null;
+  const u32 = (i: number) => ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0;
+  let gamma = 0;
+  for (let i = 8; i + 8 <= bytes.length;) {
+    const n = u32(i);
+    const type = String.fromCharCode(bytes[i + 4], bytes[i + 5], bytes[i + 6], bytes[i + 7]);
+    if (type === 'IDAT' || type === 'IEND') break;
+    if (type === 'sRGB') return 45455;
+    if (type === 'gAMA' && n === 4) gamma = u32(i + 8);
+    i += 12 + n;
+  }
+  return gamma;
+}
+
+/**
+ * Gris d'un PNG couleur comme cv2.imread(…, IMREAD_GRAYSCALE) : OpenCV laisse libpng convertir
+ * (png_set_rgb_to_gray 0,299 / 0,587). Si le fichier déclare un gamma, libpng calcule en lumière linéaire
+ * puis réencode ; sinon il tronque la somme pondérée. Les pixels déjà gris (R = V = B) sont gardés tels quels.
+ */
+export function pngRgbaToGray(rgba: Uint8Array | Uint8ClampedArray, width: number, height: number, fileGamma: number): GrayImage {
+  const rc = 9797; // (29 900 × 32 768) / 100 000, tronqué comme libpng
+  const gc = 19234;
+  const bc = 32768 - rc - gc;
+  const data = new Uint8Array(width * height);
+  const recip = (a: number) => Math.floor(1e10 / a + 0.5);
+  const significant = (g: number) => g < 95000 || g > 105000;
+  const table = (g: number) => Uint8Array.from({ length: 256 }, (_, i) => (significant(g) && i > 0 && i < 255 ? Math.floor(255 * Math.pow(i / 255, g * 1e-5) + 0.5) : i));
+  const toLinear = fileGamma ? table(recip(fileGamma)) : null;
+  const fromLinear = fileGamma ? table(recip(recip(fileGamma))) : null;
+  for (let i = 0, p = 0; i < data.length; i++, p += 4) {
+    const r = rgba[p];
+    const g = rgba[p + 1];
+    const b = rgba[p + 2];
+    if (r === g && r === b) data[i] = r;
+    else if (toLinear && fromLinear) data[i] = fromLinear[(rc * toLinear[r] + gc * toLinear[g] + bc * toLinear[b] + 16384) >> 15];
+    else data[i] = (rc * r + gc * g + bc * b) >> 15;
+  }
   return { width, height, data };
 }
 
