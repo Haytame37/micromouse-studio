@@ -34,6 +34,9 @@ export interface SimHandle {
   dispose(): void;
 }
 
+/** Thème du simulateur mémorisé dans le navigateur ('light' par défaut, 'dark'). */
+const THEME_KEY = 'micromouse-studio:sim-theme';
+
 export interface SimOptions {
   /** Bouton « fermer » (et Échap) : retour à la présentation ou à la configuration. */
   onClose?: () => void;
@@ -99,9 +102,10 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
   const importBtn = el('button', { title: 'Importer un labyrinthe : fichier .txt / .num (simulateur mms) ou photo .png / .jpg' }, 'Importer…');
   const exportBtn = el('button', { title: 'Exporter ce labyrinthe (.txt et .num) pour le simulateur mms' }, 'Exporter');
   const closeBtn = el('button', { class: 'primary', title: 'Échap' }, opts.closeLabel ?? 'Fermer', ' ', el('kbd', {}, 'Échap'));
+  const themeBtn = el('button', { class: 'sim-theme' });
   const top = el('header', { class: 'sim-top' },
     el('div', { class: 'sim-title' }, el('span', { class: 'sim-dot' }), 'Simulateur'),
-    mazeSel, importBtn, fileIn, exportBtn, el('span', { class: 'spacer' }), closeBtn);
+    mazeSel, importBtn, fileIn, exportBtn, el('span', { class: 'spacer' }), themeBtn, closeBtn);
   if (!opts.onClose) closeBtn.classList.add('hidden');
 
   // étapes (pipeline de l'équipe)
@@ -208,6 +212,19 @@ export function mountSimulation(container: HTMLElement, maze: Maze, opts: SimOpt
 
   const view = new SimView(stage);
   stage.prepend(view.canvas);
+
+  // thème : clair par défaut (celui de l'application d'origine), sombre au choix ; mémorisé dans le navigateur
+  function setTheme(light: boolean): void {
+    root.dataset.theme = light ? 'light' : 'dark';
+    themeBtn.textContent = light ? '☾ Sombre' : '☀ Clair';
+    themeBtn.title = light ? 'Passer en thème sombre' : 'Passer en thème clair';
+    view.setTheme(light);
+    try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch { /* stockage indisponible */ }
+  }
+  let savedTheme: string | null = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch { /* stockage indisponible */ }
+  setTheme(savedTheme !== 'dark');
+  themeBtn.onclick = () => setTheme(root.dataset.theme !== 'light');
 
   // ---------------------------------------------------------------------------
   // Sources de labyrinthes

@@ -1,5 +1,5 @@
 // Conversion photo / capture d'écran → labyrinthe : port en TypeScript (sans OpenCV) du convertisseur de l'équipe,
-// `final-project/micromouse-app/backend/engine/image_converter.py` (auteur : voir SIM_AUTHOR, src/sim/credits.ts).
+// `final-project/micromouse-app/backend/engine/image_converter.py` (application de simulation de l'équipe).
 //
 // Même chaîne que l'original : flou gaussien 3×3 → seuil d'Otsu → plus grand contour externe → approximation
 // polygonale → redressement en perspective (1024 px) → détection automatique 16×16 / 32×32 → lecture de chaque

@@ -141,9 +141,8 @@ ni de Docker à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe 
 - **À dire à l'oral (partie C)** : le pipeline et le moteur IEEE sont le travail de notre camarade ; montrer
   l'étape 1 (photo → grille → règles IEEE) puis le tableau de bord. Hypothèses (de sa spécification) : capteurs
   parfaits, pas d'inertie ni de glissement, extension 32 × 32 en plus du 16 × 16.
-- Crédit : son nom s'affiche dans le simulateur et le README dès qu'il est renseigné dans `src/sim/credits.ts`.
-  L'idéal : qu'il pousse lui-même son application d'origine dans le dépôt (dossier à part, par une pull request),
-  pour que l'historique GitHub montre son travail.
+- Crédit : le simulateur et le README indiquent que le moteur IEEE, la conversion d'images et le tableau de bord
+  viennent de l'application de simulation de l'équipe.
 
 ## 5. Planning
 

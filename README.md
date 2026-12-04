@@ -168,6 +168,10 @@ pipeline en 3 étapes de l'application de simulation de l'équipe :
 | V | Caméra : ensemble → dessus → suivre | idem |
 | Échap | Fermer | Fermer |
 
+Thème **clair** par défaut, celui de l'application d'origine (palette Open Color, scène 3D sur fond gris clair),
+avec le bandeau sarcelle du diaporama ; bouton **☾ Sombre / ☀ Clair** en haut à droite, choix mémorisé dans le
+navigateur. Le sol du labyrinthe reste noir dans les deux thèmes, comme en compétition.
+
 Le générateur produit des labyrinthes **de compétition** : un seul accès au but, un mur sur chaque poteau, des
 boucles (le plus court n'est pas toujours le plus rapide) et des murs du but qui ne touchent rien (les suiveurs de
 mur échouent).
@@ -180,7 +184,7 @@ l'application de simulation réalisée par un membre de l'équipe (FastAPI + Ope
 exactement les mêmes résultats que l'original : `tests/analyze.test.ts` compare 132 analyses (22 labyrinthes,
 3 pénalités, 2 modes) à celles du moteur Python, et la conversion d'images donne les mêmes grilles sur ses
 9 images d'exemple, y compris décodées par le navigateur. La course chronométrée (`src/core/solvers.ts`) est
-une extension écrite pour le Studio. Nom de l'auteur : `src/sim/credits.ts`.
+une extension écrite pour le Studio.
 
 ## Conseils pour la salle
 

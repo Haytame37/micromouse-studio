@@ -1,6 +1,6 @@
 // Étapes 1 et 3 du pipeline de l'équipe (App.jsx et DashboardCharts.jsx d'origine) :
 // import + validation IEEE + vérification visuelle des murs, puis tableau de bord (jauges, KPI, barres par algorithme).
-// Mêmes contenus, mêmes libellés et mêmes couleurs (Open Colors) que l'original ; seul le thème suit le Studio.
+// Mêmes contenus, mêmes libellés et mêmes couleurs (Open Colors) que l'original.
 
 import { parseMazeFile, toNum, type Grid } from '../core/grid.ts';
 import { benchmarkCsv, checkIeee2020Compliance, evaluateAll, teamTxt, type Benchmark, type Evaluation, type IeeeReport } from '../core/analyze.ts';

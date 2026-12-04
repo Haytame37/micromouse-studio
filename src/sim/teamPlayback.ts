@@ -1,5 +1,5 @@
 // Lecture animée du moteur IEEE de l'équipe : même logique que le composant Maze3D.jsx d'origine
-// (frontend/src/components/Maze3D.jsx, auteur : voir SIM_AUTHOR dans credits.ts).
+// (frontend/src/components/Maze3D.jsx de l'application de simulation de l'équipe).
 //
 // Ligne de temps = [Runs × exploration] + [Fast Run]. Pendant l'exploration, chaque pas ajoute la durée d'un pas
 // d'animation au compteur ; quand il atteint « Temps max (s) » : si le but a déjà été atteint, on enchaîne

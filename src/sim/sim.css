@@ -46,7 +46,7 @@
 .sim-choices button.active { border-color: var(--accent, #35d3c0); background: rgba(53,211,192,.1); box-shadow: inset 3px 0 0 var(--accent, #35d3c0); }
 .sim-note { font-size: 12px; margin: 6px 0 0; }
 .sim-stats, .sim-rules, .sim-model { display: grid; gap: 4px; }
-.sim .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed #26303b; }
+.sim .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 3px 0; background: none; border: 0; border-radius: 0; border-bottom: 1px dashed #26303b; }
 .sim .row span { color: #b9c3ce; }
 .sim .row b { text-align: right; font-weight: 650; }
 .sim .row.ok b, .sim td.ok { color: var(--green, #79dd6f); }
@@ -161,3 +161,96 @@
   .sim-chrono { font-size: 30px; }
   .sim-legend { display: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Thème clair (par défaut) — celui de l'application d'origine de l'équipe (Open Color : fond gris 0, cartes
+   blanches, badges pastel, scène 3D #f1f3f5), avec le bandeau sarcelle et l'accent jaune du diaporama v21.
+   « Ping-pong » : bandeau sombre en haut, contenu clair, sol du labyrinthe noir comme en compétition.
+   --------------------------------------------------------------------------- */
+.sim[data-theme=light] {
+  --bg: #f8f9fa; --bg2: #ffffff; --panel: #ffffff; --panel2: #f1f3f5; --line: #e9ecef; --line2: #dee2e6;
+  --text: #212529; --muted: #495057; --dim: #868e96;
+  --accent: #008080; --accent2: #1c7ed6; --red: #e03131; --amber: #f08c00; --green: #2f9e44;
+  --tm-track: #e9ecef; --band: #006b70; --band-accent: #ffd23f;
+  color-scheme: light;
+}
+.sim[data-theme=light] button { background: #f1f3f5; border-color: #dee2e6; color: #212529; }
+.sim[data-theme=light] button:hover:not(:disabled) { background: #e9ecef; border-color: #ced4da; }
+.sim[data-theme=light] button.primary { background: #228be6; border-color: transparent; color: #fff; }
+.sim[data-theme=light] button.primary:hover:not(:disabled) { background: #1c7ed6; }
+.sim[data-theme=light] input[type=text], .sim[data-theme=light] input[type=number], .sim[data-theme=light] select { background: #fff; border-color: #dee2e6; color: #212529; }
+.sim[data-theme=light] kbd { background: #f1f3f5; border-color: #ced4da; color: #343a40; }
+.sim[data-theme=light] button.primary kbd { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.45); color: #fff; }
+
+/* bandeau (sombre) */
+.sim[data-theme=light] .sim-top { background: var(--band); border-bottom: 3px solid var(--band-accent); color: #fff; }
+.sim[data-theme=light] .sim-top .sim-dot { background: var(--band-accent); box-shadow: 0 0 10px rgba(255,210,63,.8); }
+.sim[data-theme=light] .sim-top button { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.32); color: #fff; }
+.sim[data-theme=light] .sim-top button:hover:not(:disabled) { background: rgba(255,255,255,.22); border-color: rgba(255,255,255,.55); }
+.sim[data-theme=light] .sim-top button.primary { background: var(--band-accent); border-color: transparent; color: #0f1b22; font-weight: 650; }
+.sim[data-theme=light] .sim-top button.primary:hover:not(:disabled) { background: #ffe066; }
+.sim[data-theme=light] .sim-top button.primary kbd { background: rgba(15,27,34,.08); border-color: rgba(15,27,34,.3); color: #0f1b22; }
+.sim[data-theme=light] .sim-top select { background: #fff; border-color: transparent; color: #212529; }
+
+/* étapes, pages, cartes : comme l'original */
+.sim[data-theme=light] .tm-stepper { background: #fff; border-bottom-color: #e9ecef; }
+.sim[data-theme=light] .tm-step { background: #fff; border-color: #dee2e6; color: #495057; }
+.sim[data-theme=light] .tm-step:hover:not(:disabled) { background: #f8f9fa; }
+.sim[data-theme=light] .tm-step-num { background: #e9ecef; color: #212529; }
+.sim[data-theme=light] .tm-step.active { background: #e7f5ff; border-color: #228be6; color: #1c7ed6; }
+.sim[data-theme=light] .tm-step.active .tm-step-num { background: #228be6; color: #fff; }
+.sim[data-theme=light] .tm-card, .sim[data-theme=light] .tm-gauge { background: #fff; border-color: #e9ecef; border-radius: 14px; box-shadow: 0 2px 8px rgba(33,37,41,.04); }
+.sim[data-theme=light] .tm-upload { border-color: #dee2e6; background: #f8f9fa; }
+.sim[data-theme=light] .tm-upload:hover, .sim[data-theme=light] .tm-upload:focus-visible, .sim[data-theme=light] .tm-upload.over { border-color: #228be6; background: #e7f5ff; }
+.sim[data-theme=light] button.tm-teal { background: #12b886; border-color: transparent !important; color: #fff; }
+.sim[data-theme=light] button.tm-teal:hover:not(:disabled) { background: #0ca678; }
+.sim[data-theme=light] button.tm-teal kbd { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.45); color: #fff; }
+.sim[data-theme=light] .tm-error { background: #fff5f5; border-color: #ffc9c9; color: #fa5252; }
+.sim[data-theme=light] .tm-ieee-item { background: #f8f9fa; border: 1px solid #e9ecef; }
+.sim[data-theme=light] .tm-badge { border-color: transparent; }
+.sim[data-theme=light] .tm-badge.teal { background: #e6fcf5; color: #0ca678; }
+.sim[data-theme=light] .tm-badge.yellow { background: #fff9db; color: #f08c00; }
+.sim[data-theme=light] .tm-badge.blue { background: #e7f5ff; color: #1c7ed6; }
+.sim[data-theme=light] .tm-badge.red { background: #fff5f5; color: #fa5252; }
+.sim[data-theme=light] .tm-canvas-wrap { background: #f8f9fa; border: 1px solid #e9ecef; }
+.sim[data-theme=light] .tm-pill.yellow { background: #fff9db; border-color: #fcc419; color: #f08c00; }
+.sim[data-theme=light] .tm-pill.blue { background: #e7f5ff; border-color: #228be6; color: #1c7ed6; }
+.sim[data-theme=light] .tm-kpi-card { background: #fff; border-color: #e9ecef; border-top: 4px solid #12b886; }
+.sim[data-theme=light] .tm-kpi-value { color: #212529; }
+.sim[data-theme=light] .tm-kpi-sub, .sim[data-theme=light] .tm-legend, .sim[data-theme=light] .tm-speed { color: #495057; }
+.sim[data-theme=light] .tm-algo { background: #fff; border-color: #e9ecef; }
+.sim[data-theme=light] .tm-bar-name { color: #868e96; }
+
+/* scène 3D et surimpressions */
+.sim[data-theme=light] .sim-stage { background: #f1f3f5; }
+.sim[data-theme=light] .sim-hud { background: rgba(255,255,255,.9); border-color: #dee2e6; box-shadow: 0 4px 14px rgba(33,37,41,.08); }
+.sim[data-theme=light] .sim-chrono { text-shadow: none; color: #212529; }
+.sim[data-theme=light] .sim-phase { background: #fff; border-color: #dee2e6; color: #212529; }
+.sim[data-theme=light] .sim-phase[data-phase=search] { border-color: #fcc419; color: #e67700; background: #fff9db; }
+.sim[data-theme=light] .sim-phase[data-phase=return] { border-color: #228be6; color: #1864ab; background: #e7f5ff; }
+.sim[data-theme=light] .sim-phase[data-phase=speed] { border-color: #40c057; color: #2b8a3e; background: #ebfbee; }
+.sim[data-theme=light] .sim-phase[data-phase=gap] { border-color: #12b886; color: #087f5b; background: #e6fcf5; }
+.sim[data-theme=light] .sim-phase[data-phase=error] { border-color: #fa5252; color: #c92a2a; background: #fff5f5; }
+.sim[data-theme=light] .sim-legend { background: rgba(255,255,255,.9); border-color: #dee2e6; color: #495057; }
+.sim[data-theme=light] .sim-banner { background: #fff; border-color: #dee2e6; box-shadow: 0 10px 30px rgba(33,37,41,.15); }
+.sim[data-theme=light] .sim-banner.ok { border-color: #40c057; color: #2b8a3e; }
+.sim[data-theme=light] .sim-banner.error { border-color: #fa5252; color: #c92a2a; }
+.sim[data-theme=light] .sim-transport { background: rgba(255,255,255,.94); border-color: #dee2e6; box-shadow: 0 4px 14px rgba(33,37,41,.08); }
+.sim[data-theme=light] .seg { background: #fff; }
+.sim[data-theme=light] .seg button { background: transparent; }
+.sim[data-theme=light] .seg button.active { background: var(--accent); color: #fff; }
+
+/* panneau latéral, tableaux */
+.sim[data-theme=light] .sim-side { box-shadow: inset 1px 0 0 #e9ecef; }
+.sim[data-theme=light] .sim-choices button.active { background: rgba(0,128,128,.07); }
+.sim[data-theme=light] .sim-choices .tm-algo-btn.active { background: color-mix(in srgb, var(--algo) 10%, #fff); }
+.sim[data-theme=light] .row { border-bottom-color: #e9ecef; }
+.sim[data-theme=light] .row span { color: #495057; }
+.sim[data-theme=light] .row.bad b, .sim[data-theme=light] .row.bad span, .sim[data-theme=light] td.bad { color: #e03131; }
+.sim[data-theme=light] .sim-modal { background: rgba(33,37,41,.35); }
+.sim[data-theme=light] .sim-dialog { box-shadow: 0 20px 60px rgba(33,37,41,.25); }
+.sim[data-theme=light] .sim-table th { background: #f8f9fa; text-transform: uppercase; }
+.sim[data-theme=light] .sim-table td { border-bottom-color: #e9ecef; }
+.sim[data-theme=light] .sim-table tr.best td { background: rgba(18,184,134,.08); }
+.sim[data-theme=light] .sim-table td.score .bar { background: rgba(18,184,134,.45); }
+.sim-theme { white-space: nowrap; }

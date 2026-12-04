@@ -1,5 +1,5 @@
 // Moteur d'analyse de la simulation de l'équipe — port fidèle, fonction par fonction, du moteur Python
-// `final-project/micromouse-app/backend/engine/` (solvers.py et maze_io.py), auteur : voir SIM_AUTHOR (src/sim/credits.ts).
+// `final-project/micromouse-app/backend/engine/` (solvers.py et maze_io.py), de l'application de simulation de l'équipe.
 //
 // Même algorithme, mêmes règles de départage (ordre du tas Python : f, puis g, puis x, y, cap), mêmes arrondis
 // (round() de Python, arrondi au pair) : les résultats sont identiques à ceux de l'API /api/analyze.

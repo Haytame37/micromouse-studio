@@ -51,6 +51,9 @@ export class SimView {
   private lastPose = { x: 0, z: 0, h: 0 };
   private disposed = false;
   private robotScale = 1;
+  private light = false;
+  private baseMat: THREE.MeshStandardMaterial | null = null;
+  private hemi = new THREE.HemisphereLight(0xa8c4ff, 0x1a140f, 0.55);
   private readonly host: HTMLElement;
 
   constructor(host: HTMLElement) {
@@ -82,7 +85,7 @@ export class SimView {
     sc.right = sc.top = 75;
     sc.near = 10;
     sc.far = 250;
-    this.scene.add(key, new THREE.HemisphereLight(0xa8c4ff, 0x1a140f, 0.55));
+    this.scene.add(key, this.hemi);
     this.scene.add(this.mazeGroup);
 
     this.overlay = document.createElement('canvas');
@@ -112,6 +115,17 @@ export class SimView {
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(host);
     this.resize();
+  }
+
+  /** Thème clair (fond #f1f3f5 de l'application d'origine) ou sombre ; le sol reste noir dans les deux cas. */
+  setTheme(light: boolean): void {
+    this.light = light;
+    const bg = light ? 0xf1f3f5 : 0x0b0e12;
+    (this.scene.background as THREE.Color).setHex(bg);
+    (this.scene.fog as THREE.Fog).color.setHex(bg);
+    this.hemi.groundColor.setHex(light ? 0x8a8f96 : 0x1a140f);
+    this.hemi.intensity = light ? 0.7 : 0.55;
+    this.baseMat?.color.setHex(light ? 0xadb5bd : 0x2a2f36);
   }
 
   private resize(): void {
@@ -150,7 +164,8 @@ export class SimView {
     floor.position.y = -0.2;
     floor.receiveShadow = true;
     this.mazeGroup.add(floor);
-    const base = new THREE.Mesh(new THREE.BoxGeometry(n * CELL + 6, 1.2, n * CELL + 6), new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.8 }));
+    this.baseMat = new THREE.MeshStandardMaterial({ color: this.light ? 0xadb5bd : 0x2a2f36, roughness: 0.8 });
+    const base = new THREE.Mesh(new THREE.BoxGeometry(n * CELL + 6, 1.2, n * CELL + 6), this.baseMat);
     base.position.y = -1.0;
     this.mazeGroup.add(base);
 
