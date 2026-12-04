@@ -6,7 +6,7 @@ Prérequis : Node 22.18 ou plus récent (24 recommandé), git.
 ```bash
 git clone <url-du-depot>
 cd micromouse-studio
-npm install
+npm install        # installe aussi les dépendances de equipe/ (application de l'équipe)
 npm run dev        # serveur de développement (rechargement auto)
 ```
 
@@ -30,13 +30,15 @@ Autres commandes : `npm test` (tests unitaires), `npm run build` (vérification 
 ## Repères dans le code
 - `src/core/` : logique pure, testée (labyrinthe, navigation, nomenclature et prix, détection des blocs).
 - `src/play/` : rendu 3D (three.js) : robot, monde, slides, assemblage, HUD.
-- `src/core/analyze.ts` et `src/core/imageMaze.ts` : moteur IEEE et conversion d'images de l'application de
-  simulation de l'équipe, portés à l'identique. **Ne pas modifier leur comportement** : `tests/analyze.test.ts`
-  compare chaque résultat au moteur Python d'origine. Une évolution se discute d'abord avec son auteur.
+- `equipe/` : l'application de simulation d'un membre de l'équipe, **ses fichiers tels quels. Ne rien y modifier,
+  ajouter ni retirer** (`tests/equipe.test.ts` vérifie leurs empreintes). Une évolution se fait par son auteur,
+  dans son dépôt, puis on recopie ses fichiers et on met à jour `tests/fixtures/equipe.sha256`.
+- `src/equipe/` : son serveur rendu au navigateur (`api.ts`, `analyze.ts`, `imageMaze.ts`, chargés par
+  `navigateur.ts`) et l'ouverture en plein écran (`ouvrir.ts`). **Même JSON que son serveur** : ne pas changer
+  le comportement (`tests/equipe.test.ts`, `tests/analyze.test.ts`, `tests/imageMaze.test.ts`).
 - `src/core/grid.ts` et `src/core/solvers.ts` : grille N × N, formats mms (.txt, .num), règles, course
   chronométrée (exploration, speed run, chrono et score APEC ; testée dans `tests/sim.test.ts`).
-- `src/sim/` : interface et vue 3D du simulateur (étapes, tableau de bord, lecture Runs / Temps max),
-  crédits (`credits.ts`), labyrinthes de compétition (`src/sim/mazes/`).
+- `src/sim/` : interface et vue 3D du simulateur, labyrinthes de compétition (`src/sim/mazes/`).
 - `src/config/` : écrans de préparation (bibliothèque, plan, paramètres, éditeur de composants).
 - `src/storage/` : stockage local (IndexedDB) et import des slides.
 - `tests/` : tests unitaires (`node --test`).

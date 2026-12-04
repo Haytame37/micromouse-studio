@@ -26,7 +26,7 @@ répond à une question : quelles sont les règles ? comment le robot perçoit-i
 | 0:20 | **Assemblage en direct** : robot puis labyrinthe, prix et total | séquence 3D de l'application |
 | 1:50 | **Partie 1 : de la théorie à notre solution** (règles, compétitions, algorithmes) | v21-2 à v21-14 |
 | 7:50 | **Partie 2 : notre solution** (architecture, capteurs, contrôle) | partie 2, slides 1 à 4 |
-| 10:00 | **Démo de la simulation** (touche S, puis M pour le moteur IEEE de l'équipe) | partie 2, slide 5 + simulateur |
+| 10:00 | **Démo de la simulation** (touche M : application de l'équipe ; touche S : course chronométrée) | partie 2, slide 5 + applications |
 | 12:00 | Résultats de la simulation, budget, bilan | partie 2, slides 6 à 8 |
 | 14:00 | Merci, questions | partie 2, slide 9 (centre du labyrinthe) |
 
@@ -135,28 +135,20 @@ partie coûts de la v12c (remplacée par l'assemblage 3D et la slide 9).
 ## 4. Simulation : intégrée dans Micromouse Studio ✅
 
 L'application de simulation réalisée par un membre de l'équipe (`final-project/micromouse-app` : FastAPI + OpenCV
-+ React, pipeline en 3 étapes) est intégrée dans le Studio, **avec toutes ses fonctionnalités** : plus de serveur
-ni de Docker à lancer, tout marche hors-ligne et sur Vercel, sur le labyrinthe de la présentation.
++ React) est intégrée dans le Studio **telle quelle** : ses fichiers sans modification (`equipe/`), la même
+interface, les mêmes résultats. Plus de serveur ni de Docker à lancer : son serveur est remplacé par un équivalent
+dans le navigateur qui renvoie le même JSON, donc tout marche hors-ligne et sur Vercel.
 
-- **Son moteur, porté fonction par fonction** : `src/core/analyze.ts` (4 algorithmes BFS, Dijkstra pondéré, A*
-  pondéré virages, Flood Fill IEEE ; exploration ON / OFF ; Score MMS /2000 ; contrôle IEEE et Half-Size) et
-  `src/core/imageMaze.ts` (conversion d'une photo en grille : Otsu, contour, perspective, détection 16 / 32).
-  Mêmes résultats que l'original, vérifiés automatiquement : 132 analyses comparées au moteur Python
-  (`tests/analyze.test.ts`) et 27 conversions d'images identiques sur ses images d'exemple.
-- **Son interface** : les 3 étapes (Import & Validation IEEE, Labyrinthe 3D Interactif, Dashboard & KPIs), la zone
-  d'import par glisser-déposer, l'image de contrôle des murs, Runs (1–5) et Temps max (s) avec enchaînement sur le
-  Fast Run, les jauges, la carte « Plus court vs Plus rapide », les barres par algorithme, ses couleurs (Open Colors)
-  et ses exports (.num, .txt, CSV « 2 modes inclus »), et son thème clair, par défaut (bouton Sombre / Clair).
-- **Ajouts du Studio**, à côté de son moteur (touche M) : une « course chronométrée » avec suivi de mur (main gauche /
-  droite), floodfill avec numéros au sol, exploration complète, temps simulés de notre robot et score APEC, plus le
-  générateur de labyrinthes de compétition. Les deux scores se complètent : le Score MMS reprend la logique du
-  simulateur mms (coût du meilleur run + 1/10 de l'exploration), le score APEC celle du règlement américain cité
-  dans le diaporama.
-- **À dire à l'oral (partie C)** : le pipeline et le moteur IEEE sont le travail de notre camarade ; montrer
-  l'étape 1 (photo → grille → règles IEEE) puis le tableau de bord. Hypothèses (de sa spécification) : capteurs
+- **Pendant la présentation** : touche **M** (ou menu Pause) → son application en plein écran ; **Échap** revient
+  exactement à la slide en cours. Touche **S** → la course chronométrée du Studio, à part.
+- **Vérifié** : empreintes de ses fichiers (`tests/equipe.test.ts`) ; même JSON que son serveur sur 43 cas ; écran
+  par écran, mêmes pixels que son application branchée sur son vrai serveur (seule différence : le fond gris de
+  l'image de contrôle d'une photo JPEG, à un ou deux niveaux de gris près).
+- **Course chronométrée** (touche S, extension du Studio) : suivi de mur, floodfill avec numéros au sol,
+  exploration complète, temps simulés de notre robot et score APEC, générateur de labyrinthes de compétition.
+- **À dire à l'oral (partie C)** : l'application est le travail de notre camarade ; c'est lui qui la présente
+  (étape 1 : photo → grille → règles IEEE, puis 3D, puis dashboard). Hypothèses (de sa spécification) : capteurs
   parfaits, pas d'inertie ni de glissement, extension 32 × 32 en plus du 16 × 16.
-- Crédit : le simulateur et le README indiquent que le moteur IEEE, la conversion d'images et le tableau de bord
-  viennent de l'application de simulation de l'équipe.
 
 ## 5. Planning
 

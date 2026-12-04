@@ -59,6 +59,8 @@ kbd { font: 12px var(--mono); background: #232b36; border: 1px solid #3a4655; bo
 .save-state.error { color: var(--red); }
 .sim-page { position: fixed; inset: 0; z-index: 30; }
 .sim-layer { position: absolute; inset: 0; z-index: 60; cursor: default; }
+.equipe-layer { position: fixed; inset: 0; z-index: 1000; background: #fff; }
+.equipe-layer iframe { display: block; width: 100%; height: 100%; border: 0; }
 .sim-open { font-weight: 600; border-color: #2f6f68; }
 .sim-open::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 8px var(--accent); }
 .launch { font-size: 16px; padding: 10px 20px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(53,211,192,.25), 0 6px 22px rgba(53,211,192,.18); }

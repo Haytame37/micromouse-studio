@@ -29,6 +29,7 @@ import { Timeline } from './timeline.ts';
 import { FrameStats, QualityController } from './perf.ts';
 import { Assembly } from './assembly.ts';
 import { BuildHud } from './buildHud.ts';
+import { closeTeamApp, openTeamApp } from '../equipe/ouvrir.ts';
 
 /** Position demandée dans l'URL : s = slide (0 départ, S+1 vue d'ensemble), b = étape d'assemblage. */
 export interface UrlPos {
@@ -234,6 +235,10 @@ export class Player {
       simulation: () => {
         this.setMenu(false);
         void this.openSim();
+      },
+      teamApp: () => {
+        this.setMenu(false);
+        this.openTeamApp();
       },
     });
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance', stencil: false });
@@ -1279,12 +1284,23 @@ export class Player {
     let handle: { dispose(): void } | null = null;
     try {
       const { mountSimulation } = await import('../sim/index.ts');
-      handle = mountSimulation(layer, maze, { onClose: close, closeLabel: 'Retour à la présentation', initialStep: 2, initialMode: 'race' });
+      handle = mountSimulation(layer, maze, { onClose: close, closeLabel: 'Retour à la présentation' });
       this.sim = { dispose: close };
     } catch (e) {
       close();
       this.hud.toast(`Simulation indisponible : ${(e as Error).message}`);
     }
+  }
+
+  /** Application de simulation de l'équipe (touche M), telle quelle, en plein écran ; Échap revient ici. */
+  openTeamApp(): void {
+    if (this.sim) return;
+    this.stop();
+    this.sim = { dispose: () => closeTeamApp() };
+    openTeamApp(() => {
+      this.sim = null;
+      if (!this.suspended) this.start();
+    });
   }
 
   private onKey = (e: KeyboardEvent): void => {
@@ -1375,6 +1391,9 @@ export class Player {
       }
       case 's': case 'S':
         void this.openSim();
+        break;
+      case 'm': case 'M':
+        this.openTeamApp();
         break;
       case 'o': case 'O':
         if (d.stateName === 'BUILD') break;

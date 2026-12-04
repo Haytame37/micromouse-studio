@@ -1,8 +1,8 @@
 // Simulation Micromouse — exploration à l'aveugle, planification du speed run, chronométrage et score.
 // Logique pure (aucune dépendance au DOM ni à three.js), testée sous Node.
 //
-// « Course chronométrée » : extension du Studio, inspirée du moteur Python de l'équipe (dont le port fidèle est
-// src/core/analyze.ts) ; ajoute le suivi de mur, l'exploration complète, des temps simulés et le score APEC.
+// « Course chronométrée » du Studio, inspirée du moteur Python de l'équipe (backend/engine/solvers.py) ; son
+// application complète est intégrée telle quelle à part (equipe/, touche M).
 // Hypothèses de simulation (à dire en soutenance) : capteurs parfaits, pas de glissement, virages à
 // vitesse réduite. Le temps est calculé avec un modèle simple de notre robot (RobotModel).
 

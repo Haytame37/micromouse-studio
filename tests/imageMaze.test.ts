@@ -10,7 +10,7 @@ import { generateMaze } from '../src/core/maze.ts';
 import {
   approxPolyDP, contourArea, convertGrayImage, detectGridSize, externalContours, gaussianBlur3, otsuThreshold,
   perspectiveTransform, pngGamma, pngRgbaToGray, rgbaToGray, warpPerspective, type GrayImage,
-} from '../src/core/imageMaze.ts';
+} from '../src/equipe/imageMaze.ts';
 
 const fixture = JSON.parse(readFileSync(new URL('./fixtures/moteur-equipe.json', import.meta.url), 'utf8'));
 const half: Grid = { name: '32', size: 32, walls: Uint8Array.from(Buffer.from(fixture.mazes['japan2008hef_testOK.txt'].walls, 'hex')) };

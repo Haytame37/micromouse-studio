@@ -8,7 +8,7 @@
 //
 // Module pur (aucun accès au DOM) : l'image arrive déjà en niveaux de gris.
 
-import type { Grid } from './grid.ts';
+import type { Grid } from '../core/grid.ts';
 
 export interface GrayImage {
   width: number;
@@ -450,28 +450,37 @@ function invert3(m: number[]): number[] {
   return [A / det, -(b * i - c * h) / det, (b * f - c * e) / det, B / det, (a * i - c * g) / det, -(a * f - c * d) / det, C / det, -(a * h - b * g) / det, (a * e - b * d) / det];
 }
 
-/** cv2.warpPerspective (INTER_LINEAR, bord constant 0) : coordonnées au 1/32 de pixel, poids entiers sur 2^15. */
+/**
+ * cv2.warpPerspective (INTER_LINEAR, bord constant 0), comme OpenCV 5 : coordonnées source et interpolation
+ * bilinéaire en float32 (Math.fround), produits-sommes fusionnés (fma), arrondi au pair.
+ */
 export function warpPerspective(img: GrayImage, M: number[], size: number): GrayImage {
   const inv = invert3(M);
+  const f = inv.map((v) => Math.fround(v));
+  const fr = Math.fround;
   const { width: sw, height: sh, data } = img;
   const out = new Uint8Array(size * size);
   const px = (x: number, y: number) => (x >= 0 && y >= 0 && x < sw && y < sh ? data[y * sw + x] : 0);
   for (let y = 0; y < size; y++) {
+    const rX = fr(y * inv[1] + inv[2]);
+    const rY = fr(y * inv[4] + inv[5]);
+    const rW = fr(y * inv[7] + inv[8]);
     for (let x = 0; x < size; x++) {
-      let W = inv[6] * x + inv[7] * y + inv[8];
-      W = W ? 32 / W : 0;
-      const X = rint(Math.max(-2147483648, Math.min(2147483647, (inv[0] * x + inv[1] * y + inv[2]) * W)));
-      const Y = rint(Math.max(-2147483648, Math.min(2147483647, (inv[3] * x + inv[4] * y + inv[5]) * W)));
-      const sx = X >> 5;
-      const sy = Y >> 5;
-      const fx = X & 31;
-      const fy = Y & 31;
-      if (sx >= sw || sx + 1 < 0 || sy >= sh || sy + 1 < 0) continue;
-      const w00 = (32 - fx) * (32 - fy) * 32;
-      const w01 = fx * (32 - fy) * 32;
-      const w10 = (32 - fx) * fy * 32;
-      const w11 = fx * fy * 32;
-      out[y * size + x] = (px(sx, sy) * w00 + px(sx + 1, sy) * w01 + px(sx, sy + 1) * w10 + px(sx + 1, sy + 1) * w11 + 16384) >> 15;
+      const W = fr(x * f[6] + rW);
+      const sx = fr(fr(x * f[0] + rX) / W);
+      const sy = fr(fr(x * f[3] + rY) / W);
+      if (!Number.isFinite(sx) || !Number.isFinite(sy)) continue;
+      const ix = Math.floor(sx);
+      const iy = Math.floor(sy);
+      if (ix >= sw || ix + 1 < 0 || iy >= sh || iy + 1 < 0) continue;
+      const a = fr(sx - ix);
+      const b = fr(sy - iy);
+      const p00 = px(ix, iy);
+      const p10 = px(ix, iy + 1);
+      const t = fr(a * (px(ix + 1, iy) - p00) + p00);
+      const u = fr(a * (px(ix + 1, iy + 1) - p10) + p10);
+      const v = fr(b * fr(u - t) + t);
+      out[y * size + x] = Math.max(0, Math.min(255, rint(v)));
     }
   }
   return { width: size, height: size, data: out };
@@ -513,24 +522,45 @@ export function resizeArea(img: GrayImage, w: number, h: number): GrayImage {
     }
     return { width: w, height: h, data: out };
   }
-  const coef = (n: number, s: number, lim: number) => Array.from({ length: n }, (_, d) => {
-    let i = Math.floor(d * s);
-    let f = d + 1 - (i + 1) / s;
-    f = f <= 0 ? 0 : f - Math.floor(f);
-    if (i < 0) [i, f] = [0, 0];
-    if (i >= lim - 1) [i, f] = [lim - 1, 0];
-    return [i, f] as [number, number];
-  });
-  const cx = coef(w, sx, img.width);
-  const cy = coef(h, sy, img.height);
-  const g = (x: number, y: number) => img.data[Math.min(y, img.height - 1) * img.width + Math.min(x, img.width - 1)];
+  // agrandissement : interpolation linéaire aux coefficients « surface », en virgule fixe comme OpenCV
+  // (coefficients × 2048, passe horizontale entière, passe verticale SIMD : mulhi puis arrondi sur 2 bits)
+  const coef = (n: number, lim: number) => {
+    const inv = n / lim;
+    const scale = 1 / inv;
+    return Array.from({ length: n }, (_, d) => {
+      let i = Math.floor(d * scale);
+      let f = Math.fround(d + 1 - (i + 1) * inv);
+      f = f <= 0 ? 0 : Math.fround(f - Math.floor(f));
+      if (i < 0) [i, f] = [0, 0];
+      if (i >= lim - 1) [i, f] = [lim - 1, 0];
+      const a0 = Math.max(-32768, Math.min(32767, rint(Math.fround(1 - f) * 2048)));
+      const a1 = Math.max(-32768, Math.min(32767, rint(f * 2048)));
+      return [i, Math.min(i + 1, lim - 1), a0, a1] as const;
+    });
+  };
+  const cx = coef(w, img.width);
+  const cy = coef(h, img.height);
+  const rows = new Map<number, Int32Array>();
+  const row = (iy: number) => {
+    let r = rows.get(iy);
+    if (!r) {
+      r = new Int32Array(w);
+      const base = iy * img.width;
+      for (let x = 0; x < w; x++) {
+        const [i0, i1, a0, a1] = cx[x];
+        r[x] = img.data[base + i0] * a0 + img.data[base + i1] * a1;
+      }
+      rows.set(iy, r);
+    }
+    return r;
+  };
   for (let y = 0; y < h; y++) {
-    const [iy, fy] = cy[y];
+    const [i0, i1, b0, b1] = cy[y];
+    const r0 = row(i0);
+    const r1 = row(i1);
     for (let x = 0; x < w; x++) {
-      const [ix, fx] = cx[x];
-      const top = g(ix, iy) * (1 - fx) + g(ix + 1, iy) * fx;
-      const bot = g(ix, iy + 1) * (1 - fx) + g(ix + 1, iy + 1) * fx;
-      out[y * w + x] = Math.max(0, Math.min(255, rint(top * (1 - fy) + bot * fy)));
+      const v = (Math.floor(((r0[x] >> 4) * b0) / 65536) + Math.floor(((r1[x] >> 4) * b1) / 65536) + 2) >> 2;
+      out[y * w + x] = Math.max(0, Math.min(255, v));
     }
   }
   return { width: w, height: h, data: out };

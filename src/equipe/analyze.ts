@@ -5,7 +5,7 @@
 // (round() de Python, arrondi au pair) : les résultats sont identiques à ceux de l'API /api/analyze.
 // Vérifié par tests/analyze.test.ts sur 13 labyrinthes de compétition, 3 pénalités de virage et les 2 modes.
 
-import { gHas, type Grid } from './grid.ts';
+import { gHas, type Grid } from '../core/grid.ts';
 
 const NORTH = 0;
 const DXP = [0, 1, 0, -1] as const;
@@ -75,8 +75,8 @@ export function pyRound(x: number, digits = 0): number {
 }
 
 export function ieeeGoals(size: number): Coord[] {
-  const c0 = size / 2 - 1;
-  const c1 = size / 2;
+  const c0 = Math.floor(size / 2) - 1; // size // 2 - 1
+  const c1 = Math.floor(size / 2);
   return [[c0, c0], [c0, c1], [c1, c0], [c1, c1]];
 }
 

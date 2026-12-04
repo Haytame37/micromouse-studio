@@ -74,15 +74,18 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
    trapézoïdal) et score APEC ; formats mms .txt / .num ; 13 labyrinthes de compétition réels ; générateur « de
    compétition » (boucles, but en île). 🧪 `tests/sim.test.ts` (6 tests) ; parcours Playwright
    (`#/sim`, touche S en présentation puis Échap, menu pause, 3 tailles d'écran) : 0 erreur console.
-10. **Application de simulation de l'équipe intégrée sans perte (4 décembre 2026)** ✅ 🧪 — port fonction par
-   fonction de son moteur (`src/core/analyze.ts` : 4 algorithmes, exploration ON / OFF, Score MMS, contrôle IEEE),
-   de sa conversion d'images (`src/core/imageMaze.ts`, OpenCV réécrit : flou, Otsu, contours de Suzuki,
-   Douglas-Peucker, perspective), de sa lecture Runs / Temps max (`src/sim/teamPlayback.ts`) et de son interface en
-   3 étapes avec tableau de bord (`src/sim/teamUi.ts`). 🧪 Parité exacte avec le Python : 132 analyses
-   (`tests/analyze.test.ts`, fixture `tests/fixtures/moteur-equipe.json`) et 27 / 27 conversions de ses images
-   d'exemple (9 / 9 aussi après décodage par le navigateur : gris calculé comme libpng, gamma compris) ;
-   `tests/imageMaze.test.ts` (photos de face et de biais, 16 et 32) ; Playwright 1280 et 1600 px,
-   import photo, touche S, M, C : 0 erreur console.
+10. **Application de simulation de l'équipe intégrée telle quelle (4 décembre 2026)** ✅ 🧪 — à la demande de
+   son auteur, son application n'est plus réimplémentée dans le simulateur : `equipe/` contient ses fichiers sans
+   modification, construits avec ses dépendances (`npm run equipe:build` → `public/equipe/`) et ouverts en plein
+   écran, sans rien par-dessus (`src/equipe/ouvrir.ts` : bouton du Studio et du simulateur, touche M en
+   présentation, Échap pour revenir). Son serveur FastAPI est remplacé dans le navigateur (`src/equipe/api.ts`,
+   moteur `analyze.ts` et conversion d'images `imageMaze.ts` portés fonction par fonction, `navigateur.ts`).
+   🧪 `tests/equipe.test.ts` (empreintes SHA-256 de ses fichiers ; 39 réponses de son vrai serveur : labyrinthes,
+   erreurs mot pour mot, formulaire invalide), `tests/analyze.test.ts` (132 analyses), `tests/imageMaze.test.ts` ;
+   Playwright : même JSON que son serveur sur 43 cas, images de contrôle identiques au pixel (warpPerspective et
+   resize INTER_AREA d'OpenCV 5.1 reproduits) sauf le fond d'un JPEG (décodage du navigateur, ±1-2 niveaux) ;
+   10 / 12 écrans identiques au pixel à son application sur son serveur (les 2 autres : ce même fond JPEG) ;
+   ouverture / Échap depuis le Studio, le simulateur et la présentation : 0 erreur console.
 
 ## Mesures (navigateur headless, GPU AMD Radeon Vega 8 intégré, 1920 × 1080, DPR 1, 25 slides)
 

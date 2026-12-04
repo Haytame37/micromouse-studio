@@ -1,4 +1,5 @@
-// Moteur IEEE de l'équipe : le port TypeScript doit donner exactement les résultats du moteur Python d'origine.
+// Moteur IEEE de l'équipe (utilisé par src/equipe/api.ts, à la place de son serveur) : le port TypeScript doit donner
+// exactement les résultats du moteur Python d'origine.
 // tests/fixtures/moteur-equipe.json contient, pour 22 labyrinthes (14 de compétition + 8 du générateur du Studio),
 // la sortie de evaluate_all (empreinte SHA-256 de tous les champs sauf time_ms) pour 3 pénalités de virage × 2 modes,
 // et le rapport check_ieee_2020_compliance, calculés avec le code Python de l'équipe.
@@ -8,11 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { parseTxt, type Grid } from '../src/core/grid.ts';
-import { benchmarkCsv, checkIeee2020Compliance, evaluateAll, pyRound, teamTxt } from '../src/core/analyze.ts';
-import {
-  badgeText, buildTimeline, clampMaxSec, clampRuns, dashboardKpis, firstSpeedIndex, initialPlayback, intervalMs, tick,
-  type TeamPlayback,
-} from '../src/sim/teamPlayback.ts';
+import { benchmarkCsv, checkIeee2020Compliance, evaluateAll, pyRound, teamTxt } from '../src/equipe/analyze.ts';
 
 interface Fixture {
   mazes: Record<string, { size: number; walls: string; ieee: unknown; runs: Record<string, { sha256: string; mms: Record<string, number> }> }>;
@@ -83,52 +80,4 @@ test('exports : .txt de l\'équipe relu à l\'identique, CSV « 2 modes inclus �
   assert.equal(lines.length, 9);
   assert.match(lines[1], /^BFS \(Plus court chemin\),IEEE \(Exploration\),Oui,\d+,\d+,\d+,\d+,\d+,\d+,\d+\.\d,[\d.]+$/);
   assert.match(lines[5], /,Connaissance totale,/);
-});
-
-test('lecture animée : Runs, Temps max et enchaînement sur le Fast Run (logique de Maze3D.jsx)', () => {
-  const g = gridOf('AAMC23Maze.txt');
-  const bench = evaluateAll(g, 1, 2, true).benchmarks.find((b) => b.id === 'flood_fill')!;
-  const one = buildTimeline(bench, g.size, 1);
-  const three = buildTimeline(bench, g.size, 3);
-  const nSearch = bench.search_path.length;
-  assert.equal(one.length, nSearch + bench.path.length);
-  assert.equal(three.length, 3 * nSearch + bench.path.length);
-  assert.equal(three[nSearch].runNum, 2);
-  assert.equal(firstSpeedIndex(three), 3 * nSearch);
-  assert.equal(clampRuns(9), 5);
-  assert.equal(clampRuns(0), 1);
-  assert.equal(clampMaxSec(1), 3);
-  assert.equal(intervalMs(1), 450);
-  assert.equal(intervalMs(5), 90);
-  assert.equal(intervalMs(10), 45);
-
-  // sans limite de temps : on parcourt tout, puis on s'arrête sur le dernier pas
-  let st: TeamPlayback = { ...initialPlayback(), playing: true };
-  let guard = 0;
-  while (st.playing && guard++ < 100000) st = tick(st, one, 10, 600);
-  assert.equal(st.stepIdx, one.length - 1);
-  assert.ok(!st.timedOutNoGoal);
-
-  // temps max court, but déjà atteint : saut direct au Fast Run
-  const goalIdx = one.findIndex((f) => f.reachedGoalOnce);
-  const limit = Math.ceil((goalIdx + 3) * intervalMs(5)) / 1000;
-  st = { ...initialPlayback(), playing: true };
-  while (st.playing && st.stepIdx < firstSpeedIndex(one)) st = tick(st, one, 5, limit);
-  assert.equal(st.stepIdx, firstSpeedIndex(one));
-  assert.ok(st.playing);
-  assert.equal(badgeText(one, st, limit)?.kind, 'teal');
-
-  // temps max atteint avant le but : arrêt et badge rouge, mot pour mot
-  st = { ...initialPlayback(), playing: true };
-  while (st.playing) st = tick(st, one, 1, 3);
-  assert.ok(st.timedOutNoGoal);
-  assert.ok(st.stepIdx < goalIdx);
-  assert.match(badgeText(one, st, 3)!.text, /^⏱ Temps max atteint \(\d+ cases explorées — centre non atteint\)$/);
-  assert.match(badgeText(one, { ...initialPlayback(), stepIdx: 4, exploreElapsedSec: 0.36 }, 20)!.text, /^Exploration Run 1\/1 • \d+ cases \(0\.4s\/20s\)$/);
-
-  // tableau de bord
-  const view = evaluateAll(g, 1, 2, true);
-  const k = dashboardKpis({ ...view, size: g.size });
-  assert.ok(k.speedRatioPct > 0 && k.speedRatioPct <= 100);
-  assert.ok(k.explorePct > 0 && k.explorePct <= 100);
 });

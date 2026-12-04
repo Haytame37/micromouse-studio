@@ -117,7 +117,7 @@ export class SimView {
     this.resize();
   }
 
-  /** Thème clair (fond #f1f3f5 de l'application d'origine) ou sombre ; le sol reste noir dans les deux cas. */
+  /** Thème clair (fond #f1f3f5) ou sombre ; le sol reste noir dans les deux cas. */
   setTheme(light: boolean): void {
     this.light = light;
     const bg = light ? 0xf1f3f5 : 0x0b0e12;
@@ -340,51 +340,6 @@ export class SimView {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    this.overlayTex.needsUpdate = true;
-  }
-
-  /**
-   * Rendu du moteur IEEE de l'équipe (Maze3D.jsx d'origine) : cases explorées en jaune, trace d'exploration
-   * jaune, trace du Fast Run à la couleur de l'algorithme. Les murs gardent leur dessus rouge.
-   */
-  drawTeam(explored: Iterable<number>, exploration: readonly number[], speed: readonly number[], speedColor: string): void {
-    const g = this.grid;
-    if (!g || !this.caps) return;
-    let capDirty = false;
-    for (let i = 0; i < this.capKnown.length; i++) {
-      if (this.capKnown[i]) {
-        this.caps.setColorAt(i, CAP_RED);
-        this.capKnown[i] = 0;
-        capDirty = true;
-      }
-    }
-    if (capDirty && this.caps.instanceColor) this.caps.instanceColor.needsUpdate = true;
-    const n = g.size;
-    const ctx = this.overlayCtx;
-    const W = this.overlay.width;
-    const cp = W / n;
-    ctx.clearRect(0, 0, W, W);
-    const cxp = (c: number) => ((c % n) + 0.5) * cp;
-    const cyp = (c: number) => (n - 1 - ((c / n) | 0) + 0.5) * cp;
-    ctx.fillStyle = 'rgba(252,196,25,0.30)';
-    for (const c of explored) ctx.fillRect((c % n) * cp + cp * 0.08, (n - 1 - ((c / n) | 0)) * cp + cp * 0.08, cp * 0.84, cp * 0.84);
-    const trail = (cells: readonly number[], color: string, width: number) => {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.lineJoin = ctx.lineCap = 'round';
-      ctx.beginPath();
-      for (let i = 1; i < cells.length; i++) {
-        const a = cells[i - 1];
-        const b = cells[i];
-        const adjacent = Math.abs((a % n) - (b % n)) + Math.abs(((a / n) | 0) - ((b / n) | 0)) === 1;
-        if (!adjacent) continue;
-        ctx.moveTo(cxp(a), cyp(a));
-        ctx.lineTo(cxp(b), cyp(b));
-      }
-      ctx.stroke();
-    };
-    trail(exploration, '#fcc419', cp * 0.07);
-    trail(speed, speedColor, cp * 0.1);
     this.overlayTex.needsUpdate = true;
   }
 

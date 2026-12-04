@@ -1,0 +1,551 @@
+{
+ "source": "final-project/micromouse-app/backend/app.py (FastAPI, OpenCV 5.1), réponses enregistrées le 2026-12-04",
+ "fichiers": {
+  "AAMC15Maze.txt": {
+   "repo": "src/sim/mazes/AAMC15Maze.txt"
+  },
+  "AAMC16Maze.txt": {
+   "repo": "src/sim/mazes/AAMC16Maze.txt"
+  },
+  "AAMC17Maze.txt": {
+   "base64": "by0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8NCnwgICAgICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8DQpvICAgby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgbw0KfCAgIHwgICAgICAgfCAgICAgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgIHwNCm8gICBvICAgby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tbyAgIG8gICBvDQp8ICAgICAgIHwgICAgICAgfCAgIHwgICAgICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgIHwgICB8ICAgfA0KbyAgIG8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vICAgbyAgIG8tLS1vLS0tby0tLW8gICBvICAgbyAgIG8NCnwgICB8ICAgICAgIHwgICB8ICAgICAgICAgICAgICAgfCAgICAgICB8ICAgICAgICAgICAgICAgfCAgIHwgICB8DQpvICAgbyAgIG8tLS1vICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgbyAgIG8tLS1vLS0tby0tLW8gICBvICAgbw0KfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICAgICAgfCAgIHwgICAgICAgICAgICAgICB8ICAgfCAgIHwNCm8gICBvLS0tbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vICAgbyAgIG8gICBvDQp8ICAgICAgICAgICB8ICAgfCAgIHwgICAgICAgICAgIHwgICAgICAgfCAgICAgICAgICAgICAgIHwgICB8ICAgfA0KbyAgIG8tLS1vLS0tby0tLW8tLS1vICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8tLS1vICAgbyAgIG8NCnwgICB8ICAgICAgICAgICAgICAgfCAgIHwgICAgICAgICAgIHwgICAgICAgfCAgICAgICAgICAgfCAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tbyAgIG8gICBvICAgbw0KfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgRyAgIEcgfCAgIHwgICAgICAgICAgICAgICB8ICAgICAgIHwNCm8gICBvICAgby0tLW8tLS1vICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8gICBvDQp8ICAgfCAgICAgICB8ICAgICAgIHwgICB8ICAgfCBHICAgRyB8ICAgICAgICAgICAgICAgICAgIHwgICB8ICAgfA0KbyAgIG8gICBvLS0tby0tLW8gICBvICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tby0tLW8gICBvICAgbyAgIG8NCnwgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICAgICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgIHwgICB8DQpvICAgbyAgIG8tLS1vLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8tLS1vICAgbw0KfCAgIHwgICAgICAgICAgIHwgICB8ICAgICAgICAgICAgICAgICAgIHwgICAgICAgICAgICAgICAgICAgfCAgIHwNCm8gICBvLS0tby0tLW8gICBvICAgby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tbyAgIG8gICBvDQp8ICAgICAgICAgICB8ICAgfCAgIHwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8ICAgfA0KbyAgIG8tLS1vICAgbyAgIG8gICBvICAgby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tbyAgIG8NCnwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgbw0KfCAgIHwgICAgICAgfCAgIHwgICAgICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHwNCm8gICBvICAgbyAgIG8gICBvLS0tby0tLW8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgby0tLW8gICBvDQp8ICAgfCAgIHwgICAgICAgICAgICAgICAgICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICAgICAgfA0KbyAgIG8gICBvICAgby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8NCnwgUyB8ICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8DQpvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tbw0K"
+  },
+  "AAMC18Maze.txt": {
+   "repo": "src/sim/mazes/AAMC18Maze.txt"
+  },
+  "AAMC22Maze.txt": {
+   "repo": "src/sim/mazes/AAMC22Maze.txt"
+  },
+  "AAMC23Maze.txt": {
+   "repo": "src/sim/mazes/AAMC23Maze.txt"
+  },
+  "AAMC24Maze.txt": {
+   "repo": "src/sim/mazes/AAMC24Maze.txt"
+  },
+  "japan2008hef_testOK.txt": {
+   "base64": "by0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vDQp8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIHwNCm8gICBvICAgby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vICAgbw0KfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICAgICAgfCAgIHwgICB8ICAgICAgICAgICAgICAgfCAgICAgICAgICAgICAgIHwgICAgICAgICAgIHwgICB8ICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8tLS1vICAgbyAgIG8tLS1vICAgbyAgIG8gICBvICAgby0tLW8tLS1vICAgby0tLW8tLS1vICAgby0tLW8tLS1vICAgbyAgIG8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vLS0tbyAgIG8NCnwgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICB8ICAgICAgICAgICB8ICAgfCAgIHwgICAgICAgICAgIHwgICAgICAgfCAgIHwgICAgICAgICAgICAgICAgICAgfCAgICAgICB8ICAgfA0KbyAgIG8gICBvICAgbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8gICBvLS0tby0tLW8gICBvICAgby0tLW8tLS1vICAgby0tLW8tLS1vICAgbyAgIG8tLS1vICAgby0tLW8tLS1vICAgby0tLW8gICBvDQp8ICAgfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgICAgICAgICAgfCAgIHwgICB8ICAgICAgIHwgICAgICAgICAgICAgICAgICAgICAgIHwgICAgICAgICAgICAgICB8ICAgICAgICAgICB8ICAgICAgICAgICAgICAgfCAgIHwNCm8gICBvICAgbyAgIG8tLS1vICAgby0tLW8gICBvLS0tby0tLW8gICBvICAgby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tby0tLW8gICBvLS0tby0tLW8gICBvICAgbw0KfCAgIHwgICB8ICAgICAgICAgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICB8ICAgICAgIHwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgICAgIHwgICAgICAgICAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vICAgby0tLW8tLS1vLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tbyAgIG8NCnwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgICAgIHwgICB8ICAgICAgIHwgICAgICAgICAgIHwgICAgICAgICAgIHwgICAgICAgICAgICAgICB8ICAgICAgICAgICAgICAgfCAgICAgICAgICAgfCAgICAgICB8ICAgfA0KbyAgIG8gICBvICAgby0tLW8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tby0tLW8tLS1vICAgbyAgIG8tLS1vICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8tLS1vICAgby0tLW8gICBvDQp8ICAgfCAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICAgICAgICAgIHwgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICAgICAgICAgIHwgICB8ICAgICAgICAgICB8ICAgICAgICAgICB8ICAgfCAgIHwNCm8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvICAgbyAgIG8tLS1vICAgby0tLW8tLS1vLS0tbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vICAgbyAgIG8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vICAgbw0KfCAgICAgICB8ICAgfCAgIHwgICAgICAgfCAgIHwgICAgICAgfCAgICAgICB8ICAgICAgICAgICAgICAgfCAgICAgICAgICAgfCAgICAgICAgICAgICAgICAgICB8ICAgICAgIHwgICAgICAgICAgIHwgICAgICAgICAgICAgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgby0tLW8gICBvICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8tLS1vICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8NCnwgICB8ICAgfCAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8ICAgfCAgICAgICAgICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgfCAgIHwgICB8ICAgfA0KbyAgIG8gICBvICAgbyAgIG8tLS1vICAgby0tLW8gICBvICAgbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8gICBvICAgbyAgIG8tLS1vICAgby0tLW8tLS1vICAgbyAgIG8gICBvDQp8ICAgfCAgIHwgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgIHwgICAgICAgICAgIHwgICB8ICAgfCAgICAgICB8ICAgICAgICAgICB8ICAgfCAgIHwNCm8gICBvICAgbyAgIG8tLS1vICAgbyAgIG8tLS1vICAgbyAgIG8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8gICBvICAgby0tLW8gICBvLS0tbyAgIG8gICBvLS0tbw0KfCAgIHwgICB8ICAgICAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgICAgICB8ICAgICAgICAgICAgICAgfCAgICAgICAgICAgfCAgICAgICAgICAgICAgICAgICB8ICAgICAgIHwgICAgICAgICAgIHwgICB8ICAgfCAgICAgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvICAgbyAgIG8tLS1vLS0tby0tLW8gICBvICAgby0tLW8gICBvICAgby0tLW8tLS1vLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8gICBvLS0tbyAgIG8NCnwgICB8ICAgfCAgICAgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgfCAgIHwgICB8ICAgfCAgIHwgICAgICAgICAgICAgICAgICAgfCAgIHwgICAgICAgICAgIHwgICB8ICAgICAgIHwgICB8ICAgfA0KbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvICAgbyAgIG8gICBvLS0tby0tLW8tLS1vICAgbyAgIG8tLS1vICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vDQp8ICAgfCAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICB8ICAgfCAgICAgICB8ICAgICAgICAgICB8ICAgICAgICAgICB8ICAgICAgICAgICAgICAgfCAgICAgICAgICAgfCAgICAgICAgICAgICAgIHwgICB8ICAgfCAgIHwNCm8gICBvICAgbyAgIG8gICBvICAgby0tLW8tLS1vLS0tby0tLW8gICBvICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vLS0tby0tLW8gICBvLS0tby0tLW8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8gICBvICAgbw0KfCAgIHwgICB8ICAgICAgIHwgICAgICAgfCAgICAgICAgICAgICAgICAgICB8ICAgICAgIHwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgICAgICAgICAgICAgICAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgby0tLW8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tby0tLW8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vICAgby0tLW8tLS1vLS0tbyAgIG8NCnwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICB8ICAgfCAgIHwgICAgICAgfCAgICAgICAgICAgICAgICAgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgfA0KbyAgIG8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vDQp8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgfCAgICAgICAgICAgfCAgICAgICAgICAgICAgIHwgICB8ICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgICAgICAgICAgfCAgIHwgICAgICAgICAgIHwNCm8gICBvICAgbyAgIG8tLS1vICAgby0tLW8gICBvICAgbyAgIG8gICBvICAgby0tLW8tLS1vLS0tbyAgIG8tLS1vLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8gICBvLS0tbw0KfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICAgICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICBHICAgRyB8ICAgICAgIHwgICAgICAgICAgICAgICAgICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICB8DQpvICAgbyAgIG8tLS1vICAgby0tLW8gICBvICAgby0tLW8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tby0tLW8gICBvLS0tbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvICAgbyAgIG8tLS1vICAgby0tLW8NCnwgICB8ICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgICAgIHwgICAgICAgICAgICAgICAgICAgICAgICAgICB8ICAgfCAgIHwgICAgICAgICAgICAgICAgICAgfA0KbyAgIG8gICBvICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tby0tLW8gICBvICAgbyAgIG8gICBvICAgbyAgIG8tLS1vICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgby0tLW8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8tLS1vDQp8ICAgfCAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgICAgICAgICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgICAgICB8ICAgICAgIHwgICB8ICAgfCAgIHwgICAgICAgICAgIHwNCm8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvICAgby0tLW8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8gICBvLS0tbw0KfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgICAgICAgICAgICAgIHwgICAgICAgICAgIHwgICB8ICAgICAgICAgICB8DQpvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvICAgbyAgIG8gICBvICAgbyAgIG8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vICAgby0tLW8NCnwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICAgICAgICAgIHwgICAgICAgfCAgICAgICAgICAgICAgICAgICAgICAgfCAgIHwgICAgICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgfA0KbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vICAgby0tLW8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vDQp8ICAgfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgICAgICB8ICAgICAgIHwgICB8ICAgICAgICAgICAgICAgICAgICAgICB8ICAgICAgIHwNCm8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8gICBvICAgby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tbw0KfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICB8ICAgfCAgIHwgICAgICAgICAgICAgICAgICAgICAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tbyAgIG8tLS1vICAgbyAgIG8gICBvICAgbyAgIG8tLS1vLS0tby0tLW8tLS1vLS0tbyAgIG8NCnwgICAgICAgfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICAgICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgICAgICAgICAgICAgfA0KbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8gICBvLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8gICBvLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8tLS1vLS0tby0tLW8gICBvDQp8ICAgfCAgIHwgICB8ICAgICAgICAgICB8ICAgfCAgICAgICAgICAgfCAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICB8ICAgfCAgIHwgICB8ICAgICAgICAgICAgICAgfCAgIHwNCm8gICBvICAgbyAgIG8tLS1vLS0tbyAgIG8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8tLS1vICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgby0tLW8gICBvICAgbw0KfCAgIHwgICB8ICAgICAgICAgICB8ICAgfCAgICAgICAgICAgfCAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8DQpvICAgbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8gICBvICAgbyAgIG8tLS1vICAgbyAgIG8gICBvLS0tby0tLW8gICBvICAgbyAgIG8NCnwgICB8ICAgfCAgICAgICAgICAgfCAgICAgICB8ICAgfCAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgICAgIHwgICB8ICAgfA0KbyAgIG8gICBvICAgbyAgIG8gICBvLS0tbyAgIG8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vICAgbyAgIG8tLS1vICAgby0tLW8gICBvICAgbyAgIG8gICBvICAgbyAgIG8gICBvICAgby0tLW8tLS1vICAgbyAgIG8gICBvDQp8ICAgfCAgIHwgICAgICAgICAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgICAgICB8ICAgICAgIHwgICB8ICAgfCAgICAgICB8ICAgICAgIHwgICAgICAgfCAgIHwgICB8ICAgfCAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgIHwNCm8gICBvLS0tby0tLW8gICBvICAgbyAgIG8gICBvICAgbyAgIG8tLS1vLS0tbyAgIG8tLS1vICAgby0tLW8gICBvICAgby0tLW8gICBvLS0tbyAgIG8gICBvICAgby0tLW8gICBvICAgby0tLW8gICBvICAgbyAgIG8gICBvICAgbw0KfCAgICAgICAgICAgfCAgICAgICB8ICAgfCAgIHwgICB8ICAgICAgIHwgICB8ICAgICAgIHwgICAgICAgfCAgICAgICB8ICAgICAgIHwgICB8ICAgICAgIHwgICB8ICAgfCAgIHwgICAgICAgICAgICAgICB8ICAgfCAgIHwgICB8DQpvICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tby0tLW8tLS1vICAgby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tbyAgIG8gICBvICAgby0tLW8tLS1vLS0tby0tLW8gICBvICAgbyAgIG8NCnwgICB8ICAgfCAgIHwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfCAgIHwgICAgICAgfCAgICAgICAgICAgICAgIHwgICAgICAgfCAgICAgICAgICAgfCAgIHwgICAgICAgICAgICAgICAgICAgICAgIHwgICB8ICAgfA0KbyAgIG8gICBvICAgbyAgIG8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vLS0tbyAgIG8gICBvDQp8ICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgICAgIHwgICAgICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8ICAgfCAgIHwgICB8ICAgfCAgICAgICAgICAgICAgICAgICAgICAgfCAgIHwNCm8gICBvICAgbyAgIG8gICBvLS0tby0tLW8tLS1vLS0tby0tLW8gICBvLS0tbyAgIG8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vICAgby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vICAgbw0KfCBTIHwgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB8DQpvLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8tLS1vLS0tby0tLW8NCg=="
+  },
+  "uk2016q.txt": {
+   "repo": "src/sim/mazes/uk2016q.txt"
+  },
+  "uk2017f.txt": {
+   "repo": "src/sim/mazes/uk2017f.txt"
+  },
+  "uk2017q.txt": {
+   "repo": "src/sim/mazes/uk2017q.txt"
+  },
+  "uk2018f.txt": {
+   "repo": "src/sim/mazes/uk2018f.txt"
+  },
+  "uk2018q.txt": {
+   "repo": "src/sim/mazes/uk2018q.txt"
+  },
+  "uk2019f.txt": {
+   "repo": "src/sim/mazes/uk2019f.txt"
+  },
+  "vide.num": {
+   "base64": ""
+  },
+  "lettres.num": {
+   "base64": "YSBiIGMgZCBlIGYK"
+  },
+  "court.num": {
+   "base64": "MCAwIDEgMQo="
+  },
+  "long.num": {
+   "base64": "MCAwIDEgMSAxIDEgMQo="
+  },
+  "pascarre.num": {
+   "base64": "MCAwIDEgMSAxIDEKMSAwIDEgMSAxIDEK"
+  },
+  "utf8.num": {
+   "base64": "MCD//g=="
+  },
+  "tronque.txt": {
+   "base64": "K+KC"
+  },
+  "deux.txt": {
+   "base64": "Ky0tLSsKfCAgIHwK"
+  },
+  "indice.txt": {
+   "base64": "Ky0tLSstLS0rCnwKKy0tLSstLS0rCnwgICB8ICAgfAorLS0tKy0tLSsK"
+  },
+  "bom.num": {
+   "base64": "77u/MCAwIDEgMSAxIDEK"
+  },
+  "bruit.png": {
+   "base64": "cGFzIHVuZSBpbWFnZSBkdSB0b3V0"
+  },
+  "petit.num": {
+   "base64": "MCAwIDAgMCAwIDAKMSAwIDAgMCAwIDAKMiAwIDAgMCAwIDAKMyAwIDAgMCAwIDAKMCAxIDAgMCAwIDAKMSAxIDAgMCAwIDAKMiAxIDAgMCAwIDAKMyAxIDAgMCAwIDAKMCAyIDAgMCAwIDAKMSAyIDAgMCAwIDAKMiAyIDAgMCAwIDAKMyAyIDAgMCAwIDAKMCAzIDAgMCAwIDAKMSAzIDAgMCAwIDAKMiAzIDAgMCAwIDAKMyAzIDAgMCAwIDA="
+  },
+  ".num": {
+   "base64": "MCAwIDEgMSAxIDEK"
+  },
+  "sansext": {
+   "base64": "eA=="
+  }
+ },
+ "cases": [
+  {
+   "name": "AAMC15Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "d80e2339b988221fce177c262665c2ca639df2fac22a0491e30c8dc794fd0742"
+  },
+  {
+   "name": "AAMC16Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "dc819e601f0a34363cf379a0cf4f3c57798c94bb60d9ce15101763dfe789f555"
+  },
+  {
+   "name": "AAMC17Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "0d5831a5acbf37cc0ec1751d4770160c25451e0a1e4700e6bef2819bfea8d0b1"
+  },
+  {
+   "name": "AAMC18Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "33277b509d1eaca654d63d50a072e551922fc16c7ed816234116c5df4a3c5869"
+  },
+  {
+   "name": "AAMC22Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "1d2886d924f75d41e55fa3754f292ec2e4177c9f125b1ce8597264d4c28becd7"
+  },
+  {
+   "name": "AAMC23Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "d5c2c3fda4e31145ac3e965584deed583cfb5ba10dc968bd196d66ca69979b4d"
+  },
+  {
+   "name": "AAMC24Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "9bfacc0ca4f0d722641eabf79fc7c732aa70a552ae9badb2b013742b1657a6ea"
+  },
+  {
+   "name": "japan2008hef_testOK.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "e52c264e4c155b05dedba01461c70e018fd03adc8844903aa0c0c768382f06de"
+  },
+  {
+   "name": "uk2016q.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "3e9095fcad262ecf47daefd87f7a288d5f2ef9415aef1c002d7882038bdd6ba4"
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "8f6fac312f62cdbb2b34c06956d4fe39b0c3901179b273ee45bd66a219f90a98"
+  },
+  {
+   "name": "uk2017q.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "9507d783ec35a36755f513e8e6ada402de3a219d631c6e593a593bd4588cb248"
+  },
+  {
+   "name": "uk2018f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "bcce9419cc176a7566e440224af630d39da4006d0ecf110305f754df1b16e14a"
+  },
+  {
+   "name": "uk2018q.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "08179b3a8f786db7127076bb3f117567c6cfc1c8aa8e64006a9c570b6e826f74"
+  },
+  {
+   "name": "uk2019f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "3a0a65453c3ed2a64cc59096c70fc3613dc50b505116eb0d4151a0954e064db0"
+  },
+  {
+   "name": "uk2019f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "3.0",
+    "exploration": "false"
+   },
+   "status": 200,
+   "sha256": "20e4908480e31176258800327d345c7e962dd17dea0ef30a50810aa275bd2220"
+  },
+  {
+   "name": "AAMC23Maze.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "1.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "00d0777d1af027ea85bd9b657bffbd3818f83af968fdb03fe467f9223d442725"
+  },
+  {
+   "name": "japan2008hef_testOK.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "3.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "ed8bc2fa1a31c18616973382cab4791bc8b731ba0ba2dd67bf85aaa57ae8b63f"
+  },
+  {
+   "name": "vide.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "Format .num invalide : grille carrée attendue."
+  },
+  {
+   "name": "lettres.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "invalid literal for int() with base 10: 'a'"
+  },
+  {
+   "name": "court.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "not enough values to unpack (expected 6, got 4)"
+  },
+  {
+   "name": "long.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "too many values to unpack (expected 6)"
+  },
+  {
+   "name": "pascarre.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "Format .num invalide : grille carrée attendue."
+  },
+  {
+   "name": "utf8.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "'utf-8' codec can't decode byte 0xff in position 2: invalid start byte"
+  },
+  {
+   "name": "tronque.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "'utf-8' codec can't decode bytes in position 1-2: unexpected end of data"
+  },
+  {
+   "name": "deux.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "Format .txt invalide : dimensions ASCII incorrectes."
+  },
+  {
+   "name": "indice.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "string index out of range"
+  },
+  {
+   "name": "bom.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "invalid literal for int() with base 10: '\\ufeff0'"
+  },
+  {
+   "name": "bruit.png",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "Impossible de décoder l'image fournie."
+  },
+  {
+   "name": "petit.num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 200,
+   "sha256": "b31737a0ed8130dc74791721035f042ecce1fc986fa94a90af4cabc5d140c257"
+  },
+  {
+   "name": ".num",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "Impossible de décoder l'image fournie."
+  },
+  {
+   "name": "sansext",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 400,
+   "detail": "Impossible de décoder l'image fournie."
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "abc",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 422,
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "body",
+      "size"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "abc"
+    }
+   ]
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "x",
+    "exploration": "peut-être"
+   },
+   "status": 422,
+   "detail": [
+    {
+     "type": "float_parsing",
+     "loc": [
+      "body",
+      "turn_cost"
+     ],
+     "msg": "Input should be a valid number, unable to parse string as a number",
+     "input": "x"
+    },
+    {
+     "type": "bool_parsing",
+     "loc": [
+      "body",
+      "exploration"
+     ],
+     "msg": "Input should be a valid boolean, unable to interpret input",
+     "input": "peut-être"
+    }
+   ]
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "1.5",
+    "forward_cost": "",
+    "turn_cost": "2.0",
+    "exploration": "true"
+   },
+   "status": 422,
+   "detail": [
+    {
+     "type": "int_parsing",
+     "loc": [
+      "body",
+      "size"
+     ],
+     "msg": "Input should be a valid integer, unable to parse string as an integer",
+     "input": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "off"
+   },
+   "status": 200,
+   "sha256": "a2d5952e188d4c4c081df07e4a5c44c50d7582cb0a8a2a12e666d3a4254d71d9"
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1.0",
+    "turn_cost": "2.0",
+    "exploration": "no"
+   },
+   "status": 200,
+   "sha256": "a2d5952e188d4c4c081df07e4a5c44c50d7582cb0a8a2a12e666d3a4254d71d9"
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "0",
+    "forward_cost": "1e0",
+    "turn_cost": " 3 ",
+    "exploration": "YES"
+   },
+   "status": 200,
+   "sha256": "58014c4b67802b4d15d01847c1df99f307f57464c6877f21c27560fdf6e6c79a"
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {
+    "size": "0"
+   },
+   "status": 200,
+   "sha256": "8f6fac312f62cdbb2b34c06956d4fe39b0c3901179b273ee45bd66a219f90a98"
+  },
+  {
+   "name": "uk2017f.txt",
+   "form": {},
+   "status": 200,
+   "sha256": "8f6fac312f62cdbb2b34c06956d4fe39b0c3901179b273ee45bd66a219f90a98"
+  }
+ ]
+}

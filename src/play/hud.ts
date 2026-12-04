@@ -79,6 +79,7 @@ export interface HudCallbacks {
   gotoStop(stop: number): void;
   gotoClosing(): void;
   simulation(): void;
+  teamApp(): void;
 }
 
 export class Hud {
@@ -150,11 +151,13 @@ export class Hud {
     const fs = h('button', {}, h('span', {}, 'Plein écran'), h('kbd', {}, 'F'));
     const simBtn = h('button', {}, h('span', {}, 'Simulation des algorithmes'), h('kbd', {}, 'S'));
     simBtn.onclick = () => this.cb.simulation();
+    const teamBtn = h('button', {}, h('span', {}, 'Application de simulation de l\u2019équipe'), h('kbd', {}, 'M'));
+    teamBtn.onclick = () => this.cb.teamApp();
     resume.onclick = () => this.cb.resume();
     exit.onclick = () => this.cb.exit();
     fs.onclick = () => this.cb.fullscreen();
     this.qualityBtn.onclick = () => this.cb.cycleQuality();
-    this.menu = h('div', { class: 'menu hidden' }, h('div', {}, h('h3', {}, 'Pause'), resume, simBtn, exit, fs, this.qualityBtn,
+    this.menu = h('div', { class: 'menu hidden' }, h('div', {}, h('h3', {}, 'Pause'), resume, simBtn, teamBtn, exit, fs, this.qualityBtn,
       h('div', { class: 'dim', style: 'font-size:11.5px;margin-top:6px' }, 'Clic sur la scène = suivant (touche C pour désactiver) · T timeline · D mesures')));
     this.menu.addEventListener('mousedown', (e) => e.stopPropagation());
     this.perf = h('div', { class: 'perf hidden' });

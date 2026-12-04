@@ -10,6 +10,7 @@ import { generateDemoSlides } from './storage/importers.ts';
 import { mountSettings } from './config/settings.ts';
 import type { Player, UrlPos } from './play/engine.ts';
 import type { SimHandle } from './sim/index.ts';
+import { isTeamAppOpen, openTeamApp } from './equipe/ouvrir.ts';
 
 const app = document.getElementById('app') as HTMLElement;
 
@@ -51,9 +52,11 @@ function buildConfig(): HTMLElement {
   simBtn.onclick = () => {
     location.hash = '#/sim';
   };
+  const teamBtn = h('button', { class: 'sim-open', title: 'Application de simulation de l\u2019équipe, telle quelle (touche M pendant la présentation, Échap pour revenir)' }, 'Application de l\u2019équipe');
+  teamBtn.onclick = () => openTeamApp();
   const top = h('header', { class: 'topbar' },
     h('div', { class: 'brand' }, logo, h('span', {}, 'Micromouse Studio', h('br'), h('small', {}, 'présentation et simulation dans un labyrinthe 3D'))),
-    h('span', { class: 'spacer' }), save, simBtn, pill, launch);
+    h('span', { class: 'spacer' }), save, simBtn, teamBtn, pill, launch);
 
   const lib = mountLibrary({
     addToPlan: (ids) => insertAssets(ids),
@@ -253,7 +256,7 @@ async function route(): Promise<void> {
 
 // Entrée = lancer (depuis l'écran de configuration, hors champ de saisie)
 window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key !== 'Enter' || e.ctrlKey || e.altKey || e.metaKey || isTeamAppOpen()) return;
   if (parseHash().route !== 'config' || !configEl || configEl.classList.contains('hidden')) return;
   const t = e.target as HTMLElement | null;
   if (t && t.closest('input, textarea, select, [contenteditable], .pop, .dialog')) return;
