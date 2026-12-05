@@ -109,13 +109,16 @@ l'assemblage) garde la position (rechargement sans perte).
 | . ou B | Écran noir |
 | Échap | Menu pause (reprendre, simulation, retour à la configuration sans perdre l'état, plein écran, qualité) |
 
-Déroulé : slide de garde plein écran avec le labyrinthe vivant en incrustation → **assemblage en direct** (le PCB
-arrive sur un podium, puis chaque composant se pose avec sa fiche et son prix, le ticket de caisse s'imprime à droite
-et le total défile ; ensuite le sol se déploie depuis la case de départ, les poteaux et les murs poussent en vague,
-la peinture se répand ; écran du coût total avec la répartition micromouse / labyrinthe) → **mise sous tension** :
+Déroulé : slide de garde plein écran avec le robot fini en incrustation (il tourne sur son podium) → **zoom
+continu** vers le robot, dont les composants se retirent, puis **assemblage en direct** (chaque composant se pose sur
+le PCB avec sa fiche et son prix, le ticket de caisse s'imprime à droite et le total défile ; ensuite le sol se déploie
+depuis la case de départ, les poteaux et les murs poussent en vague, la peinture se répand, les **barrières
+infrarouges** de départ et d'arrivée se posent sur leurs poteaux et le **chronomètre à afficheur 7 segments** sort du
+plateau et démarre ; écran du coût total avec la répartition micromouse / labyrinthe) → **mise sous tension** :
 la LED verte s'allume, les LED d'état démarrent, les faisceaux infrarouges s'activent, une onde d'énergie parcourt
 le sol et le parcours de la souris se dessine en lumière pendant que la caméra plonge vers le départ →
-arrêts : la slide apparaît sur le mur puis **sort du mur et passe en plein écran** (image 2D nette, couleurs exactes ;
+arrêts (le chronomètre affiche le temps de course : il part quand le nez du robot coupe la barrière de départ,
+s'arrête à la barrière d'arrivée, et ne compte pas les arrêts de lecture) : la slide apparaît sur le mur puis **sort du mur et passe en plein écran** (image 2D nette, couleurs exactes ;
 le rendu 3D est mis en pause pendant ce temps) ; elle y retourne quand le robot repart. En mode « sur le mur »,
 la slide reste en 3D et occupe ~82 % de l'écran. Mosaïque : toutes les slides de l'arrêt s'affichent ensemble sur
 le mur, la courante est encadrée, puis passe en plein écran. → arrivée au centre avec célébration → « suivant » :

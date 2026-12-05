@@ -86,6 +86,20 @@ GPU réel AMD Radeon Vega 8 (iGPU, ANGLE/OpenGL), 1920 × 1080 et 1600 × 900, D
    resize INTER_AREA d'OpenCV 5.1 reproduits) sauf le fond d'un JPEG (décodage du navigateur, ±1-2 niveaux) ;
    10 / 12 écrans identiques au pixel à son application sur son serveur (les 2 autres : ce même fond JPEG) ;
    ouverture / Échap depuis le Studio, le simulateur et la présentation : 0 erreur console.
+11. **Couverture « vitrine » et chronométrage du labyrinthe (5 décembre 2026)** ✅ 🧪 — l'incrustation de la
+   slide de garde montre le robot fini sur son podium (orbite lente) ; « suivant » lance un zoom continu de 2,4 s
+   vers l'assemblage, sans fondu au noir (l'incrustation s'agrandit, la caméra tourne autour du robot, ses
+   composants se retirent, il reste le PCB ; un « suivant » pendant le zoom attend sa fin). Nomenclature : la ligne
+   « Chronomètre » devient 3 lignes avec pièces 3D (barrière infrarouge de départ 4 DH, d'arrivée 4 DH, chronomètre
+   à afficheur 7 segments 272 DH : même total, 5 161,40 DH) ; un projet enregistré avant est converti à
+   l'ouverture. 3D (`src/play/timing.ts`) : capteurs sur les poteaux de la sortie de la case de départ et de
+   l'entrée de la zone centrale, faisceau rouge stylisé (coupé quand le robot passe), chronomètre incliné au bord
+   du plateau, 4 chiffres 7 segments en géométrie (SS.cc, puis MM:SS). Temps (`src/core/timing.ts`) : course
+   continue entre les deux faisceaux (nez du robot), mêmes vitesses et accélérations que le robot, sans les
+   arrêts de lecture ; il ne dépend que de la position (juste après un saut ou un retour). 🧪
+   `tests/timing.test.ts`, `tests/bom.test.ts`, `tests/nav.test.ts` ; Playwright : couverture, zoom, étapes des
+   barrières et du chronomètre, chrono 00.00 au départ → 07.65 au 1er arrêt → 40.97 à l'arrivée (seed 2616) :
+   0 erreur console.
 
 ## Mesures (navigateur headless, GPU AMD Radeon Vega 8 intégré, 1920 × 1080, DPR 1, 25 slides)
 

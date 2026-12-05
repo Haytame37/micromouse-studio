@@ -640,8 +640,11 @@ export type StateName =
 
 export type NavState =
   | { name: 'COVER' }
-  /** Assemblage : t = temps passé sur le composant courant (avancement automatique). */
-  | { name: 'BUILD'; t: number }
+  /**
+   * Assemblage : t = temps passé sur le composant courant (avancement automatique) ;
+   * zoom = temps écoulé depuis l'entrée par zoom depuis la couverture (absent sinon ou une fois terminé).
+   */
+  | { name: 'BUILD'; t: number; zoom?: number }
   /** Immersion ; fromBuild = enchaînement depuis l'assemblage (mise sous tension, pas de couverture). */
   | { name: 'INTRO'; t: number; fromBuild?: boolean }
   | { name: 'READY' }
@@ -662,6 +665,8 @@ export const REVEAL_DUR = 0.7;
 export const PANEL_OUT_DUR = 0.25;
 export const TELEPORT_DUR = 0.28;
 export const COVER_FADE_DUR = 0.5;
+/** Couverture → assemblage : plongée continue vers le robot (s), sans fondu au noir. */
+export const BUILD_ZOOM_DUR = 2.4;
 export const JUMP_SPEED = 1.8;
 
 export const EV_DEPART = 1;
@@ -693,6 +698,8 @@ export interface DirectorOptions {
   speed?: number;
   /** Assemblage : secondes par composant en avancement automatique (0 ou absent = au clic). */
   buildAuto?: number;
+  /** Couverture → assemblage par un zoom continu (la couverture montre déjà le robot) au lieu d'un fondu. */
+  coverZoom?: boolean;
   /** Durées d'apparition (reveal) et de transition entre slides (mix) selon l'animation de la slide. */
   panelDur?: (slide: number, kind: 'reveal' | 'mix') => number;
 }
@@ -971,9 +978,16 @@ export class Director {
       case 'COVER': {
         this.coverT += dt;
         if (this.target > this.pos && this.plan.buildPos >= 0) {
-          // la couverture enchaîne toujours sur le début de l'assemblage (fondu)
+          // la couverture enchaîne toujours sur le début de l'assemblage : zoom continu vers le robot, ou fondu
           this.target = this.plan.buildPos;
-          this.startFade(COVER_FADE_DUR, false);
+          if (this.opts.coverZoom) {
+            this.pos = this.target;
+            this.s = this.plan.positions[this.pos].s;
+            this.v = 0;
+            this.buildPaused = false;
+            this.state = { name: 'BUILD', t: 0, zoom: 0 };
+            this.emit(EV_BUILD);
+          } else this.startFade(COVER_FADE_DUR, false);
           break;
         }
         if (this.target > this.pos) {
@@ -990,6 +1004,12 @@ export class Director {
         break;
       }
       case 'BUILD': {
+        if (st.zoom !== undefined) {
+          // plongée depuis la couverture : le premier composant attend la fin du zoom (un « suivant » aussi)
+          st.zoom += dt;
+          if (st.zoom >= BUILD_ZOOM_DUR) st.zoom = undefined;
+          else if (this.target >= this.pos) break;
+        }
         if (this.target === this.pos) {
           if (!this.buildPaused) st.t += dt;
           const auto = this.opts.buildAuto ?? 0;

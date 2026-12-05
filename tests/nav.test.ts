@@ -4,7 +4,7 @@ import { buildPlan } from '../src/core/project.ts';
 import { dirBetween, hasWall, mulberry32 } from '../src/core/maze.ts';
 import {
   Director, buildNavPlan, poseAt, poseOnSeg, headingOf, wrapAngle, cellX, cellZ, applyHit,
-  SEG_ARC, WALL_FACE, ROBOT_L, ROBOT_W, EV_HIT, EV_CELEBRATE, type Pose, type NavPlan,
+  SEG_ARC, WALL_FACE, ROBOT_L, ROBOT_W, EV_HIT, EV_CELEBRATE, BUILD_ZOOM_DUR, type Pose, type NavPlan,
 } from '../src/core/nav.ts';
 import { projectWith } from './helpers.ts';
 
@@ -417,4 +417,40 @@ test('animations : durées d\'apparition et de transition propres à chaque slid
   }
   assert.equal(d.panel.slide, s0 + 1);
   assert.ok(Math.abs((n + 1) * DT - 0.9) < 0.1, `durée de transition ${(n + 1) * DT}`);
+});
+
+test('couverture « vitrine » : zoom continu vers l\'assemblage (sans fondu), « suivant » attend la fin du zoom', () => {
+  const { p, assets } = projectWith(6, { build: true });
+  const plan = buildPlan(p, assets);
+  const nav = buildNavPlan(plan, { seed: plan.search.mazeSeed, speedReactions: true, wallHits: true });
+  const d = new Director(nav, { cinematic: true, coverZoom: true });
+  assert.equal(d.stateName, 'COVER');
+  d.next();
+  d.step(DT);
+  assert.equal(d.stateName, 'BUILD');
+  assert.equal(d.fadeActive, false, 'pas de fondu au noir');
+  assert.equal(d.buildStep(), 0);
+  const zoomOf = () => (d.state.name === 'BUILD' ? d.state.zoom : -1);
+  assert.ok((zoomOf() ?? -1) >= 0);
+  // « suivant » pendant le zoom : retenu, appliqué à la fin du zoom
+  d.next();
+  for (let t = 0; t < BUILD_ZOOM_DUR - 0.3; t += DT) d.step(DT);
+  assert.equal(d.buildStep(), 0);
+  for (let i = 0; i < 40; i++) d.step(DT);
+  assert.equal(zoomOf(), undefined);
+  assert.equal(d.buildStep(), 1);
+  // précédent jusqu'à la couverture : fondu, retour à la vitrine
+  d.prev();
+  d.step(DT);
+  assert.equal(d.buildStep(), 0);
+  d.prev();
+  for (let i = 0; i < 60; i++) d.step(DT);
+  assert.equal(d.stateName, 'COVER');
+  // l'avancement automatique ne démarre qu'après le zoom
+  const a = new Director(nav, { cinematic: true, coverZoom: true, buildAuto: 1 });
+  a.next();
+  for (let t = 0; t < BUILD_ZOOM_DUR + 0.5; t += DT) a.step(DT);
+  assert.equal(a.buildStep(), 0);
+  for (let i = 0; i < 40; i++) a.step(DT);
+  assert.equal(a.buildStep(), 1);
 });

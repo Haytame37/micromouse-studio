@@ -1,11 +1,14 @@
 // Séquence d'assemblage (coûts) : à chaque composant de la nomenclature, ses pièces 3D arrivent sur le robot
 // ou dans le labyrinthe (sol qui se déploie, poteaux et murs qui poussent en vague depuis le départ, peinture),
 // pendant que le HUD additionne les prix. Caméra « studio » : gros plan sur la pièce, puis vue d'ensemble.
+// Vitrine (couverture) : le robot fini sur son podium, labyrinthe pas encore construit ; en passant à
+// l'assemblage, ses composants se retirent et il ne reste que le circuit imprimé.
 
 import * as THREE from 'three';
 import { PART_KEYS, PART_INFO, partIndex, partTargets, type BuildPlan, type PartKey } from '../core/bom.ts';
 import type { Pose } from '../core/nav.ts';
 import type { Robot } from './robot.ts';
+import type { Timing } from './timing.ts';
 import type { World } from './world.ts';
 
 const N = PART_KEYS.length;
@@ -13,6 +16,9 @@ const I_FLOOR = partIndex('floor');
 const I_POSTS = partIndex('posts');
 const I_WALLS = partIndex('walls');
 const I_PAINT = partIndex('paint');
+const I_START = partIndex('startGate');
+const I_FINISH = partIndex('finishGate');
+const I_CHRONO = partIndex('chrono');
 
 /** Durée d'apparition (s) d'une pièce. */
 function durationOf(i: number): number {
@@ -20,6 +26,7 @@ function durationOf(i: number): number {
   if (i === I_POSTS) return 2.4;
   if (i === I_WALLS) return 3.6;
   if (i === I_PAINT) return 3.0;
+  if (i === I_START || i === I_FINISH || i === I_CHRONO) return 1.6;
   return 1.3;
 }
 
@@ -39,6 +46,7 @@ export class Assembly {
   private hiTarget = new Float32Array(N);
   private robot: Robot;
   private world: World;
+  private timing: Timing | null;
   readonly podium = new THREE.Group();
   private ringMat: THREE.MeshBasicMaterial;
   private disposables: Array<{ dispose(): void }> = [];
@@ -49,10 +57,11 @@ export class Assembly {
   animating = false;
   private v = new THREE.Vector3();
 
-  constructor(plan: BuildPlan, robot: Robot, world: World, scene: THREE.Object3D) {
+  constructor(plan: BuildPlan, robot: Robot, world: World, timing: Timing | null, scene: THREE.Object3D) {
     this.plan = plan;
     this.robot = robot;
     this.world = world;
+    this.timing = timing;
     this.progress.fill(1);
     this.target.fill(1);
     // podium du « studio » (le robot y est assemblé avant que le sol n'existe)
@@ -80,16 +89,20 @@ export class Assembly {
   /**
    * step : -1 hors assemblage (tout posé) ; 0..n-1 composant courant ; n = écran du total.
    * snap : placement immédiat (téléportation) — les pièces de l'étape courante rejouent leur arrivée.
+   * showcase : vitrine de la couverture — robot complet, labyrinthe (cité dans la liste) pas encore construit.
    */
-  update(dt: number, step: number, snap: boolean, time: number, pose: Pose): void {
+  update(dt: number, step: number, snap: boolean, time: number, pose: Pose, showcase = false): void {
     if (step !== this.step) {
       this.step = step;
       this.stepT = 0;
     } else this.stepT += dt;
-    if (step < 0) this.target.fill(1);
+    if (showcase) {
+      for (let i = 0; i < N; i++) this.target[i] = PART_INFO[PART_KEYS[i]].cat === 'robot' || this.plan.firstStep[i] < 0 ? 1 : 0;
+    } else if (step < 0) this.target.fill(1);
     else partTargets(this.plan, step, this.target);
     if (snap) {
-      if (step < 0) this.progress.fill(1);
+      if (showcase) this.progress.set(this.target);
+      else if (step < 0) this.progress.fill(1);
       else partTargets(this.plan, step - 1, this.progress);
     }
     let moving = false;
@@ -103,7 +116,7 @@ export class Assembly {
     }
     // mise en avant douce des pièces du composant courant (une fois posées)
     this.hiTarget.fill(0);
-    if (step >= 0 && step < this.n) {
+    if (!showcase && step >= 0 && step < this.n) {
       for (const k of this.plan.steps[step].line.parts) {
         const i = partIndex(k);
         if (this.progress[i] >= 1) this.hiTarget[i] = 0.16 + 0.1 * Math.sin(time * 3.2);
@@ -111,15 +124,41 @@ export class Assembly {
     }
     for (let i = 0; i < N; i++) this.highlight[i] += (this.hiTarget[i] - this.highlight[i]) * Math.min(1, dt * 5);
     this.animating = moving;
-    const building = step >= 0;
+    const building = step >= 0 || showcase;
     this.robot.setAssembly(building ? this.progress : null, building ? this.highlight : null);
     const fl = this.progress[I_FLOOR];
     const walls = this.progress[I_WALLS];
     const grid = building ? Math.min(1, fl * 2) * (1 - walls) : 0;
     this.world.setBuild(fl, this.progress[I_POSTS], walls, this.progress[I_PAINT], grid);
+    const pg = this.progress;
+    const hl = this.highlight;
+    this.timing?.setBuild(pg[I_START], pg[I_FINISH], pg[I_CHRONO], hl[I_START], hl[I_FINISH], hl[I_CHRONO], pg[I_POSTS], fl);
     this.podium.visible = building && fl < 1;
     this.podium.position.set(pose.x, 0, pose.z);
     this.ringMat.opacity = 0.42 + 0.18 * Math.sin(time * 2.1);
+  }
+
+  /** Démonstration pendant l'étape du chronomètre : il compte dès qu'il est posé (s), 0 sinon. */
+  chronoDemo(): number {
+    if (!this.currentParts().includes('chrono')) return 0;
+    return Math.max(0, this.stepT - durationOf(I_CHRONO) - 0.3);
+  }
+
+  /** Test d'une barrière pendant son étape : le faisceau est coupé brièvement une fois posé (0..1). */
+  gateDemo(part: 'startGate' | 'finishGate'): number {
+    if (!this.currentParts().includes(part)) return 0;
+    const t = this.stepT - durationOf(partIndex(part)) - 0.4;
+    return t > 0 && t < 0.9 ? Math.sin((t / 0.9) * Math.PI) : 0;
+  }
+
+  /** Vitrine de la couverture : orbite lente autour du robot fini ; retourne le champ (°). */
+  showcasePose(t: number, pose: Pose, outPos: THREE.Vector3, outLook: THREE.Vector3): number {
+    const az = THREE.MathUtils.degToRad(-35 + t * 9) + pose.h;
+    const el = THREE.MathUtils.degToRad(25);
+    const d = 5.1;
+    outLook.set(pose.x, 0.36, pose.z);
+    outPos.set(outLook.x + Math.sin(az) * Math.cos(el) * d, outLook.y + Math.sin(el) * d, outLook.z + Math.cos(az) * Math.cos(el) * d);
+    return 34;
   }
 
   /** Pièces du composant courant (pour la ligne de rappel). */
@@ -162,6 +201,9 @@ export class Assembly {
     const line = this.plan.steps[Math.max(0, step)]?.line;
     const part = line?.parts[0];
     const maze = line ? line.cat === 'maze' : false;
+    if (this.timing && (part === 'startGate' || part === 'finishGate' || part === 'chrono')) {
+      return this.timing.viewOf(part, time, outPos, outLook);
+    }
     if (maze) {
       // vue depuis le coin de départ, vers le centre ; plus proche pour le sol
       const len = Math.hypot(start.x, start.z) || 1;
@@ -193,5 +235,6 @@ export class Assembly {
     for (const d of this.disposables) d.dispose();
     this.robot.setAssembly(null, null);
     this.world.setBuild(1, 1, 1, 1, 0);
+    this.timing?.setBuild(1, 1, 1, 0, 0, 0, 1, 1);
   }
 }

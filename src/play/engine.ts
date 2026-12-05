@@ -10,9 +10,10 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
-  Director, buildNavPlan, poseAt, CELL, INTRO_DUR, CELEB_DUR, V0, SEG_ARC, wrapAngle,
+  Director, buildNavPlan, poseAt, CELL, INTRO_DUR, CELEB_DUR, V0, SEG_ARC, ROBOT_L, BUILD_ZOOM_DUR, wrapAngle,
   EV_CUT, EV_HIT, EV_CELEBRATE, EV_INTRO, type NavPlan, type Pose,
 } from '../core/nav.ts';
+import { chronoAt, runTiming } from '../core/timing.ts';
 import { partIndex } from '../core/bom.ts';
 import { legColor, speedLabel, slideAnimOf, slideStepsOf, SPEED_STEPS, type PresentationPlan, type Project, type Quality, type Settings, type SlideAnim, type SlideView } from '../core/project.ts';
 import type { RevealBlock } from '../core/reveal.ts';
@@ -28,6 +29,7 @@ import { Hud, SlideImages } from './hud.ts';
 import { Timeline } from './timeline.ts';
 import { FrameStats, QualityController } from './perf.ts';
 import { Assembly } from './assembly.ts';
+import { Timing } from './timing.ts';
 import { BuildHud } from './buildHud.ts';
 import { closeTeamApp, openTeamApp } from '../equipe/ouvrir.ts';
 
@@ -92,6 +94,31 @@ export interface PlayerHooks {
 function smooth01(a: number, b: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * Mélange de deux poses caméra (e = 0..1) en coordonnées sphériques autour du point visé : la caméra tourne
+ * autour du sujet au lieu de le traverser. Les sorties peuvent être les mêmes vecteurs que la pose 1.
+ */
+function orbitBlend(p0: THREE.Vector3, l0: THREE.Vector3, f0: number, p1: THREE.Vector3, l1: THREE.Vector3, f1: number, e: number, outP: THREE.Vector3, outL: THREE.Vector3): number {
+  const sph = (p: THREE.Vector3, l: THREE.Vector3) => {
+    const x = p.x - l.x;
+    const y = p.y - l.y;
+    const z = p.z - l.z;
+    const r = Math.max(1e-4, Math.hypot(x, y, z));
+    return { az: Math.atan2(x, z), el: Math.asin(Math.max(-1, Math.min(1, y / r))), r };
+  };
+  const a = sph(p0, l0);
+  const b = sph(p1, l1);
+  const az = a.az + wrapAngle(b.az - a.az) * e;
+  const el = a.el + (b.el - a.el) * e;
+  const r = a.r * Math.pow(b.r / a.r, e);
+  const lx = l0.x + (l1.x - l0.x) * e;
+  const ly = l0.y + (l1.y - l0.y) * e;
+  const lz = l0.z + (l1.z - l0.z) * e;
+  outL.set(lx, ly, lz);
+  outP.set(lx + Math.sin(az) * Math.cos(el) * r, ly + Math.sin(el) * r, lz + Math.cos(az) * Math.cos(el) * r);
+  return f0 + (f1 - f0) * e;
 }
 
 export function webgl2Available(): boolean {
@@ -198,6 +225,10 @@ export class Player {
 
   // séquence d'assemblage (coûts)
   private assembly: Assembly | null = null;
+  /** Couverture « vitrine » : le robot fini dans l'incrustation, puis zoom continu vers l'assemblage. */
+  private coverRobot = false;
+  /** Barrières de départ et d'arrivée, chronomètre à afficheur 7 segments. */
+  private timing: Timing | null = null;
   private buildHud: BuildHud | null = null;
   private buildSnap = true;
   private buildHudSnap = true;
@@ -341,8 +372,11 @@ export class Player {
     this.fx = new Fx(plan.search.mazeSeed, kit.sprite);
     this.scene.add(this.fx.group);
     this.timeline = new Timeline(this.root, plan, (i, animated) => this.gotoSlide(i, animated), () => this.gotoBuild());
+    this.timing = new Timing(runTiming(plan.search.maze, plan.search.path, this.nav.traj));
+    this.scene.add(this.timing.group);
+    this.coverRobot = !!plan.build && plan.build.hasRobot && this.nav.coverPos >= 0;
     if (plan.build) {
-      this.assembly = new Assembly(plan.build, this.robot, this.world, this.scene);
+      this.assembly = new Assembly(plan.build, this.robot, this.world, this.timing, this.scene);
       this.buildHud = new BuildHud(this.root, plan.build);
     }
     this.hud.buildMarkers(plan.stops.map((_, k) => legColor(k)));
@@ -355,6 +389,7 @@ export class Player {
     void this.hud.setVignette(closing ? closing.ref.assetId : null);
     this.director = new Director(this.nav, {
       cinematic: project.settings.cinematic, speed: project.settings.speed, buildAuto: plan.build?.autoDur ?? 0,
+      coverZoom: this.coverRobot,
       panelDur: (slide, kind) => ANIM_DUR[this.animOf(slide)][kind],
     });
     this.panels.animOf = (i) => this.animOf(i);
@@ -421,6 +456,9 @@ export class Player {
     this.stop();
     this.assembly?.dispose();
     this.assembly = null;
+    this.timing?.dispose();
+    this.timing = null;
+    this.coverRobot = false;
     this.buildHud?.dispose();
     this.buildHud = null;
     this.buildHudA = 0;
@@ -641,13 +679,17 @@ export class Player {
     // assemblage : les pièces arrivent au fil des composants (robot à l'arrêt, hors tension)
     const asm = this.assembly;
     const bstep = d.buildStep();
+    // couverture « vitrine » : robot fini, labyrinthe pas encore construit ; il le reste au début du zoom
+    const zoomT = st.name === 'BUILD' && st.zoom !== undefined ? st.zoom : -1;
+    const showcase = this.coverRobot && (name === 'COVER' || (zoomT >= 0 && zoomT < 0.7));
     if (asm) {
-      asm.update(dt, bstep, this.buildSnap, this.time, this.pose);
+      asm.update(dt, bstep, this.buildSnap, this.time, this.pose, showcase);
       if (asm.animating) this.shadowDirty = true;
     }
     this.buildSnap = false;
+    this.updateTiming(name, sRender);
     const introFromBuild = st.name === 'INTRO' && st.fromBuild === true;
-    const wantShadows = name !== 'BUILD';
+    const wantShadows = name !== 'BUILD' && !showcase;
     if (wantShadows !== this.robotShadows) {
       robot.setShadows(wantShadows);
       this.robotShadows = wantShadows;
@@ -754,6 +796,21 @@ export class Player {
     this.updateHud(dt, name, st);
   }
 
+  /** Chronomètre et barrières : démonstration pendant l'assemblage, temps de course pendant la présentation. */
+  private updateTiming(name: string, sRender: number): void {
+    const tm = this.timing;
+    if (!tm) return;
+    const asm = this.assembly;
+    if (name === 'BUILD' || name === 'COVER') {
+      tm.setRun(asm?.chronoDemo() ?? 0, asm?.gateDemo('startGate') ?? 0, asm?.gateDemo('finishGate') ?? 0);
+    } else {
+      // faisceau coupé tant que le corps du robot le traverse (du nez à l'arrière)
+      const cut = (sg: number) => smooth01(sg - 0.15, sg + 0.1, sRender) * (1 - smooth01(sg + ROBOT_L - 0.1, sg + ROBOT_L + 0.35, sRender));
+      tm.setRun(chronoAt(tm.run, sRender), cut(tm.run.sStart), cut(tm.run.sFinish));
+    }
+    tm.update(this.time);
+  }
+
   private updateCamera(dt: number, name: string, st: Director['state']): void {
     const rig = this.rig;
     const world = this.world as World;
@@ -771,6 +828,16 @@ export class Player {
       // « studio » : gros plan sur la pièce qui arrive, puis plan large du labyrinthe en construction
       fov = this.assembly.cameraPose(this.time, this.pose, this.pose, tPos, tLook);
       stiff = 2.3;
+      if (st.name === 'BUILD' && st.zoom !== undefined && this.coverRobot) {
+        // plongée depuis la couverture : de l'orbite de la vitrine vers le premier composant, autour du robot
+        const f0 = this.assembly.showcasePose(d.coverT, this.pose, this.vC, this.vD);
+        fov = orbitBlend(this.vC, this.vD, f0, tPos, tLook, fov, easeInOutCubic(smooth01(0, BUILD_ZOOM_DUR, st.zoom)), tPos, tLook);
+        rig.cut();
+      }
+    } else if (name === 'COVER' && this.coverRobot && this.assembly) {
+      fov = this.assembly.showcasePose(d.coverT, this.pose, tPos, tLook);
+      stiff = 40;
+      rig.cut();
     } else if (this.topView && name !== 'COVER' && name !== 'INTRO') {
       fov = rig.overviewPose(tPos, tLook);
       mode = 'overview';
@@ -1023,6 +1090,11 @@ export class Player {
       const t = st.t;
       k = easeInOutCubic(smooth01(0.25, 2.6, t));
       hud.setCoverState(t < 1.9, 1 - 0.4 * easeInOutCubic(smooth01(0.1, 1.8, t)), 1 - smooth01(0.2, 1.8, t));
+    } else if (st.name === 'BUILD' && st.zoom !== undefined && this.coverRobot) {
+      // couverture → assemblage : l'incrustation du robot s'agrandit jusqu'au plein écran
+      const t = st.zoom;
+      k = easeInOutCubic(smooth01(0.1, 1.9, t));
+      hud.setCoverState(t < 1.6, 1 - 0.4 * easeInOutCubic(smooth01(0.05, 1.5, t)), 1 - smooth01(0.1, 1.5, t));
     } else hud.setCoverState(false);
     if (k < 1) {
       radius = 18 * (1 - k);
@@ -1085,7 +1157,9 @@ export class Player {
     let target = 0;
     if (name === 'BUILD') target = 1;
     else if (st.name === 'INTRO' && st.fromBuild) target = 1 - smooth01(0, 0.6, st.t);
-    if (name === 'BUILD') this.buildHudA = Math.min(1, this.buildHudA + dt / 0.45);
+    const zooming = st.name === 'BUILD' && st.zoom !== undefined && st.zoom < 1.7;
+    if (zooming) this.buildHudA = 0;
+    else if (name === 'BUILD') this.buildHudA = Math.min(1, this.buildHudA + dt / 0.45);
     else this.buildHudA = Math.min(this.buildHudA, target);
     bh.setOpacity(this.buildHudA * (this.hud.hudVisible ? 1 : 0));
     if (this.buildHudA <= 0) return;

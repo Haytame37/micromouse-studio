@@ -12,7 +12,7 @@ export type BomCat = 'robot' | 'maze';
 export const PART_KEYS = [
   'chassis', 'mcu', 'crystal', 'driver', 'imu', 'regulator', 'resistors', 'capacitors', 'transistors',
   'connectors', 'switches', 'leds', 'buzzer', 'motors', 'wheels', 'irEmitters', 'irReceivers', 'battery',
-  'floor', 'posts', 'walls', 'paint',
+  'floor', 'posts', 'walls', 'paint', 'startGate', 'finishGate', 'chrono',
 ] as const;
 export type PartKey = typeof PART_KEYS[number];
 
@@ -39,7 +39,13 @@ export const PART_INFO: Record<PartKey, { label: string; cat: BomCat }> = {
   posts: { label: 'Poteaux', cat: 'maze' },
   walls: { label: 'Murs', cat: 'maze' },
   paint: { label: 'Peinture', cat: 'maze' },
+  startGate: { label: 'Barrière IR de départ', cat: 'maze' },
+  finishGate: { label: 'Barrière IR d\'arrivée', cat: 'maze' },
+  chrono: { label: 'Chronomètre (afficheur 7 segments)', cat: 'maze' },
 };
+
+/** Pièces du chronométrage (barrières et chronomètre). */
+export const TIMING_PARTS: readonly PartKey[] = ['startGate', 'finishGate', 'chrono'];
 
 export function partIndex(k: PartKey): number {
   return PART_KEYS.indexOf(k);
@@ -120,9 +126,38 @@ export function defaultBomLines(): BomLine[] {
     line('Poteaux 12 × 12 × 50 mm', 'Tasseaux 12 × 12 recoupés, un à chaque coin de cellule', 'maze', 288, 0.6, ['posts'], 'posts'),
     line('Murs en MDF 168 × 50 × 12 mm', 'Un panneau 12 mm ≈ 300 murs ; quantité calculée sur ce labyrinthe', 'maze', 288, 0.9, ['walls'], 'walls'),
     line('Peinture', 'Sol noir mat 4 L, murs blancs 4 L, dessus rouges 1 L', 'maze', 1, 550, ['paint']),
-    line('Chronomètre', 'Barrières infrarouges départ et arrivée, Arduino, écran LCD 16 × 2, bip', 'maze', 1, 280, []),
+    ...timingLines(),
     line('Découpe en atelier, montage, transport', 'Provision : ≈ 70 m de coupe, colle, livraison des panneaux (devis à faire)', 'maze', 1, 1000, []),
   ];
+}
+
+/**
+ * Chronométrage (relevé v12c) : une barrière infrarouge à la sortie de la case de départ, une à l'entrée de la zone
+ * centrale, et le chronomètre (Arduino, afficheur 7 segments, bip, câbles) qui calcule et affiche le temps.
+ */
+function timingLines(): BomLine[] {
+  return [
+    line('Barrière infrarouge de départ', 'Émetteur + récepteur sur les poteaux de la case de départ : lance le chrono', 'maze', 1, 4, ['startGate']),
+    line('Barrière infrarouge d\'arrivée', 'Émetteur + récepteur à l\'entrée de la zone centrale : arrête le chrono', 'maze', 1, 4, ['finishGate']),
+    line('Chronomètre à afficheur 7 segments', 'Arduino, afficheur 4 chiffres 7 segments, bip, câbles vers les barrières', 'maze', 1, 272, ['chrono']),
+  ];
+}
+
+/** Ancienne ligne par défaut (avant les barrières et l'afficheur 7 segments), remplacée à l'ouverture du projet. */
+const OLD_CHRONO = { name: 'Chronomètre', detail: 'Barrières infrarouges départ et arrivée, Arduino, écran LCD 16 × 2, bip', unit: 280 };
+
+/** Projet enregistré avant le chronométrage 3D : la ligne « Chronomètre » reçoit ses barrières et son afficheur. */
+function migrateTiming(lines: BomLine[]): BomLine[] {
+  if (lines.some((l) => l.parts.some((p) => TIMING_PARTS.includes(p)))) return lines;
+  const old = lines.findIndex((l) => l.name === OLD_CHRONO.name && l.detail === OLD_CHRONO.detail && l.unit === OLD_CHRONO.unit
+    && l.qty === 1 && l.cat === 'maze' && l.parts.length === 0);
+  if (old >= 0) {
+    // ligne par défaut jamais modifiée : même total (8 + 272 = 280), détaillé en 3 lignes
+    return [...lines.slice(0, old), ...timingLines(), ...lines.slice(old + 1)];
+  }
+  const named = lines.find((l) => l.parts.length === 0 && /chrono/i.test(l.name));
+  if (named) named.parts = [...TIMING_PARTS];
+  return lines;
 }
 
 export function defaultBuild(): BuildSettings {
@@ -183,6 +218,7 @@ export function sanitizeBuild(raw: unknown): BuildSettings {
       seen.add(l.id);
       b.lines.push(l);
     }
+    b.lines = migrateTiming(b.lines).slice(0, MAX_LINES);
   }
   return b;
 }

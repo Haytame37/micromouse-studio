@@ -103,3 +103,41 @@ test('pièce non citée : présente d\'emblée ; séquence désactivée ou vide 
   b.lines = [];
   assert.equal(buildPlanOf(b, generateMaze(7)), null);
 });
+
+test('chronométrage : barrières de départ et d\'arrivée + chronomètre 7 segments, budget inchangé', () => {
+  const lines = defaultBuild().lines;
+  for (const k of ['startGate', 'finishGate', 'chrono'] as const) {
+    const l = lines.filter((x) => x.parts.includes(k));
+    assert.equal(l.length, 1, `une ligne pour ${k}`);
+    assert.equal(l[0].cat, 'maze');
+  }
+  // labyrinthe de la présentation (seed 2616 : 274 murs) : 1 552 + 3 609,40 = 5 161,40 DH, comme avant
+  const t = bomTotals(lines, { walls: 274, posts: 288 });
+  assert.deepEqual(t, { robot: 1552, maze: 3609.4, total: 5161.4 });
+  // les barrières et le chronomètre arrivent après la peinture (sur les poteaux, sur le plateau)
+  const at = (k: string) => lines.findIndex((x) => x.parts.includes(k as never));
+  assert.ok(at('paint') < at('startGate') && at('startGate') < at('finishGate') && at('finishGate') < at('chrono'));
+});
+
+test('projet enregistré avant le chronométrage 3D : la ligne « Chronomètre » est détaillée ou équipée', () => {
+  const old = defaultBuild();
+  const i = old.lines.findIndex((l) => l.parts.includes('startGate'));
+  // ancienne liste : une seule ligne « Chronomètre » à 280 DH, sans pièce 3D
+  const legacy = old.lines.filter((l) => !l.parts.some((p) => p === 'startGate' || p === 'finishGate' || p === 'chrono'));
+  legacy.splice(i, 0, { id: 'chr', name: 'Chronomètre', detail: 'Barrières infrarouges départ et arrivée, Arduino, écran LCD 16 × 2, bip', cat: 'maze', qty: 1, auto: null, unit: 280, parts: [] });
+  const counts = { walls: 274, posts: 288 };
+  const before = bomTotals(legacy, counts).total;
+  const b = sanitizeBuild({ ...old, lines: legacy });
+  assert.equal(b.lines.length, legacy.length + 2);
+  assert.ok(b.lines.some((l) => l.parts.includes('startGate')) && b.lines.some((l) => l.parts.includes('chrono')));
+  assert.ok(!b.lines.some((l) => l.name === 'Chronomètre'));
+  assert.equal(bomTotals(b.lines, counts).total, before, 'même total');
+  // idempotent
+  assert.equal(sanitizeBuild(b).lines.length, b.lines.length);
+  // ligne modifiée par l'utilisateur (autre prix) : conservée telle quelle, avec les pièces du chronométrage
+  legacy[i] = { ...legacy[i], unit: 300 };
+  const c = sanitizeBuild({ ...old, lines: legacy });
+  assert.equal(c.lines.length, legacy.length);
+  assert.deepEqual(c.lines[i].parts, ['startGate', 'finishGate', 'chrono']);
+  assert.equal(c.lines[i].unit, 300);
+});

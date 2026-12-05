@@ -57,7 +57,9 @@ Format officiel : cases de 18 cm, murs de 5 cm de haut et 1,2 cm d'épaisseur. B
 | Poteaux 12 × 12 × 50 mm | 288 | 0,6 | 172,80 | 14,4 m de tasseau 12 × 12 ; **estimation** (tasseau 18 × 18 de 2,40 m : 41,90 DH chez Mr.Bricolage) |
 | Murs MDF 168 × 50 × 12 mm | 274 | 0,9 | 246,60 | un panneau de 12 mm donne ≈ 300 murs ; prix du 12 mm **estimé** entre le 6 et le 18 mm |
 | Peinture (sol noir mat, murs blancs, dessus rouges) | 1 | 550 | 550 | blanc acrylique 4 kg ≈ 235 DH (Bricoma) ; noir mat et rouge **estimés** |
-| Chronomètre (barrières IR, Arduino, LCD 16 × 2, bip, câbles) | 1 | 280 | 280 | relevé v12c : chrono 170, écran + bip 58, câbles 46, barrières 2 × 4 DH |
+| Barrière infrarouge de départ (émetteur + récepteur) | 1 | 4 | 4 | relevé v12c |
+| Barrière infrarouge d'arrivée (émetteur + récepteur) | 1 | 4 | 4 | relevé v12c |
+| Chronomètre à afficheur 7 segments (Arduino, afficheur 4 chiffres, bip, câbles) | 1 | 272 | 272 | relevé v12c : chrono 170, écran + bip 58, câbles 46 (274 DH) ; afficheur 7 segments au lieu du LCD 16 × 2, poste arrondi pour garder 280 DH avec les barrières |
 | Découpe en atelier, montage, transport | 1 | 1 000 | 1 000 | **provision** : ≈ 70 m de coupe, colle, livraison ; aucun tarif public, demander 2 ou 3 devis |
 
 L'application calcule les quantités de murs et de poteaux sur le labyrinthe généré : de 267 à 276 murs selon la
